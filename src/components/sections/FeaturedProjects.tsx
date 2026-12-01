@@ -27,7 +27,7 @@ function ProjectCard({ project }: { project: Project }) {
   return (
     <Link
       href={`/projetos/${project.slug.current}`}
-      className="group relative bg-white border border-[rgba(0,112,140,0.12)] rounded-2xl overflow-hidden hover:border-[#00708C] hover:shadow-2xl transition-all duration-300"
+      className="group relative bg-(--surface) border border-(--line) rounded-2xl overflow-hidden hover:border-[#00708C] hover:shadow-2xl transition-all duration-300"
     >
       {/* Imagem / placeholder */}
       <div
@@ -59,7 +59,7 @@ function ProjectCard({ project }: { project: Project }) {
         )}
 
         {/* Overlay */}
-        <div className="absolute inset-0 bg-linear-to-t from-[#012C40]/60 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-t from-[#012C40]/15 via-transparent to-transparent" />
 
         {/* Tags */}
         {project.tags && project.tags.length > 0 && (
@@ -67,7 +67,7 @@ function ProjectCard({ project }: { project: Project }) {
             {project.tags.slice(0, 2).map((tag) => (
               <span
                 key={tag}
-                className="text-xs px-2.5 py-1 rounded-full bg-white/90 text-[#012C40] font-medium font-(family-name:--font-dm-sans)"
+                className="text-xs px-2.5 py-1 rounded-full bg-(--surface)/90 text-(--ink) font-medium font-(family-name:--font-dm-sans)"
               >
                 {tag}
               </span>
@@ -79,17 +79,17 @@ function ProjectCard({ project }: { project: Project }) {
       {/* Conteúdo */}
       <div className="p-6">
         {project.client && (
-          <div className="text-xs text-[rgba(1,44,64,0.5)] font-medium mb-1 font-(family-name:--font-dm-sans)">
+          <div className="text-xs text-[color:var(--ink-50)] font-medium mb-1 font-(family-name:--font-dm-sans)">
             {project.client}
           </div>
         )}
-        <h3 className="font-(family-name:--font-plus-jakarta) font-semibold text-[#012C40] text-xl mb-2 group-hover:text-[#00708C] transition-colors">
+        <h3 className="font-(family-name:--font-plus-jakarta) font-semibold text-(--ink) text-xl mb-2 group-hover:text-(--accent) transition-colors">
           {project.title}
         </h3>
-        <p className="text-sm text-[rgba(1,44,64,0.65)] leading-relaxed mb-4 font-(family-name:--font-dm-sans)">
+        <p className="text-sm text-[color:var(--ink-65)] leading-relaxed mb-4 font-(family-name:--font-dm-sans)">
           {project.tagline}
         </p>
-        <div className="flex items-center gap-2 text-sm font-semibold text-[#00708C] group-hover:gap-3 transition-all font-(family-name:--font-dm-sans)">
+        <div className="flex items-center gap-2 text-sm font-semibold text-(--accent) group-hover:gap-3 transition-all font-(family-name:--font-dm-sans)">
           Ver case completo
           <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
         </div>
@@ -109,7 +109,7 @@ function ProjectCardPlaceholder({
   color: string;
 }) {
   return (
-    <div className="relative bg-white border border-[rgba(0,112,140,0.12)] rounded-2xl overflow-hidden">
+    <div className="relative bg-(--surface) border border-(--line) rounded-2xl overflow-hidden">
       <div
         className="w-full aspect-4/3 flex items-center justify-center"
         style={{
@@ -126,10 +126,10 @@ function ProjectCardPlaceholder({
         </div>
       </div>
       <div className="p-6">
-        <h3 className="font-(family-name:--font-plus-jakarta) font-semibold text-[#012C40] text-xl mb-2">
+        <h3 className="font-(family-name:--font-plus-jakarta) font-semibold text-(--ink) text-xl mb-2">
           {title}
         </h3>
-        <p className="text-sm text-[rgba(1,44,64,0.65)] leading-relaxed font-(family-name:--font-dm-sans)">
+        <p className="text-sm text-[color:var(--ink-65)] leading-relaxed font-(family-name:--font-dm-sans)">
           {tagline}
         </p>
         <Badge variant="default" className="mt-4">
@@ -165,22 +165,22 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
   const hasProjects = projects && projects.length > 0;
 
   return (
-    <section className="px-4 md:px-6 py-16 md:py-20 border-b border-[rgba(0,112,140,0.08)] bg-[#f8fafb]">
+    <section className="px-4 md:px-6 py-16 md:py-20 border-b border-(--line) bg-(--page-bg)">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div>
-            <div className="text-xs font-semibold text-[#00708C] uppercase tracking-widest mb-3 font-(family-name:--font-dm-sans)">
+            <div className="text-xs font-semibold text-(--accent) uppercase tracking-widest mb-3 font-(family-name:--font-dm-sans)">
               Cases em destaque
             </div>
-            <h2 className="font-(family-name:--font-plus-jakarta) font-semibold text-[#012C40] text-3xl md:text-4xl leading-tight">
+            <h2 className="font-(family-name:--font-plus-jakarta) font-semibold text-(--ink) text-3xl md:text-4xl leading-tight">
               Projetos que entregam
               <br className="hidden md:block" /> resultados reais
             </h2>
           </div>
           <Link
             href="/projetos"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#00708C] hover:text-[#012C40] transition-colors group font-(family-name:--font-dm-sans) shrink-0"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-(--accent) hover:text-(--ink) transition-colors group font-(family-name:--font-dm-sans) shrink-0"
           >
             Ver todos os projetos
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

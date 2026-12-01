@@ -24,8 +24,8 @@ export function NavLink({ href, children, className, onClick }: NavLinkProps) {
         "font-(family-name:--font-dm-sans)",
         // Estado ativo
         isActive
-          ? "text-[#012C40]"
-          : "text-[rgba(1,44,64,0.6)] hover:text-[#012C40]",
+          ? "text-(--ink)"
+          : "text-[color:var(--ink-60)] hover:text-(--ink)",
         // Underline animado
         "after:absolute after:-bottom-0.5 after:left-0",
         "after:h-0.5 after:rounded-full after:bg-[#00708C]",

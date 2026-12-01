@@ -28,13 +28,13 @@ const variants: Record<Variant, string> = {
   ].join(" "),
 
   secondary: [
-    "bg-white",
-    "border-2 border-[rgba(0,112,140,0.2)]",
-    "text-[#012C40]",
-    "hover:border-[#00708C] hover:bg-[#f8fafb]",
+    "bg-(--surface)",
+    "border-2 border-(--line)",
+    "text-(--ink)",
+    "hover:border-[#00708C] hover:bg-(--page-bg)",
   ].join(" "),
 
-  ghost: ["text-[#00708C]", "hover:bg-[rgba(0,112,140,0.08)]"].join(" "),
+  ghost: ["text-(--accent)", "hover:bg-[rgba(0,112,140,0.08)]"].join(" "),
 };
 
 const sizes: Record<Size, string> = {

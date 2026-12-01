@@ -1,3 +1,5 @@
+import { translate } from "@/lib/i18n/translate";
+import type { Locale } from "@/lib/i18n/routes";
 import { type NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 
@@ -33,25 +35,28 @@ function escapeHtml(value: string) {
 }
 
 export async function POST(req: NextRequest) {
+  let locale: Locale = "pt";
   try {
     const isHomologacao = process.env.RINO_HOMOLOGACAO === "1";
     const from = process.env.CONTACT_FROM_EMAIL?.trim();
     const to = process.env.CONTACT_TO_EMAIL?.trim();
     if (!process.env.RESEND_API_KEY?.trim() || (isHomologacao && (!from || !to))) {
       console.error("[contact] Missing email configuration");
-      return NextResponse.json({ message: "Formulário temporariamente indisponível" }, { status: 503 });
+      return NextResponse.json({ message: translate("Formulário temporariamente indisponível", locale) }, { status: 503 });
     }
     const resend = new Resend(process.env.RESEND_API_KEY);
     let body: unknown;
     try {
       body = await req.json();
     } catch {
-      return NextResponse.json({ message: "Dados inválidos" }, { status: 400 });
+      return NextResponse.json({ message: translate("Dados inválidos", locale) }, { status: 400 });
     }
     if (!body || typeof body !== "object" || Array.isArray(body)) {
-      return NextResponse.json({ message: "Dados inválidos" }, { status: 400 });
+      return NextResponse.json({ message: translate("Dados inválidos", locale) }, { status: 400 });
     }
     const fields = body as Record<string, unknown>;
+    if (fields.locale !== undefined && !["pt", "pt-BR", "en"].includes(String(fields.locale))) return NextResponse.json({message:"Invalid language"}, {status:400});
+    locale = fields.locale === "en" ? "en" : "pt";
     const { name, email: inputEmail, company = "", projectType = "", budget = "", message } = fields;
     const email = typeof inputEmail === "string" ? inputEmail.trim() : inputEmail;
 
@@ -64,18 +69,18 @@ export async function POST(req: NextRequest) {
       typeof message !== "string" || !message.trim() || message.length > 5000
     ) {
       return NextResponse.json(
-        { message: "Confira os campos do formulário" },
+        { message: translate("Confira os campos do formulário", locale) },
         { status: 400 },
       );
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      return NextResponse.json({ message: "E-mail inválido" }, { status: 400 });
+      return NextResponse.json({ message: translate("E-mail inválido", locale) }, { status: 400 });
     }
 
     if (isHomologacao && email.trim().toLowerCase() !== to?.toLowerCase()) {
-      return NextResponse.json({ message: "Use o e-mail configurado para testes" }, { status: 400 });
+      return NextResponse.json({ message: translate("Use o e-mail configurado para testes", locale) }, { status: 400 });
     }
 
     const fromEmail = from || "RC Design <dev@rcdesign.com.br>";
@@ -130,23 +135,23 @@ export async function POST(req: NextRequest) {
       const confirmationDelivery = await resend.emails.send({
       from: fromEmail,
       to: email,
-      subject: "Recebemos seu contato — Rino",
+      subject: locale === "en" ? "We received your message — Rino" : "Recebemos seu contato — Rino",
       html: `
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="${locale === "en" ? "en" : "pt-BR"}">
 <head><meta charset="UTF-8"></head>
 <body style="font-family:Arial,sans-serif;background:#f8fafb;margin:0;padding:0;">
   <div style="max-width:600px;margin:0 auto;padding:32px 16px;">
     <div style="background:#012C40;border-radius:12px;padding:24px;margin-bottom:24px;text-align:center;">
-      <h1 style="color:#fff;font-size:20px;margin:0 0 4px;">Mensagem recebida!</h1>
+      <h1 style="color:#fff;font-size:20px;margin:0 0 4px;">${locale === "en" ? "Message received!" : "Mensagem recebida!"}</h1>
       <p style="color:rgba(255,255,255,0.6);font-size:14px;margin:0;">Rino</p>
     </div>
     <div style="background:#fff;border:1px solid rgba(0,112,140,0.12);border-radius:12px;padding:24px;margin-bottom:16px;">
-      <p style="color:#012C40;font-size:15px;margin:0 0 12px;">Olá, ${escapeHtml(name.trim().split(/\s+/)[0])}!</p>
-      <p style="color:rgba(1,44,64,0.7);font-size:14px;line-height:1.7;margin:0 0 12px;">Recebemos sua mensagem. Nossa equipe vai analisar o contexto e entrar em contato para combinar os próximos passos.</p>
+      <p style="color:#012C40;font-size:15px;margin:0 0 12px;">${locale === "en" ? "Hello" : "Olá"}, ${escapeHtml(name.trim().split(/\s+/)[0])}!</p>
+      <p style="color:rgba(1,44,64,0.7);font-size:14px;line-height:1.7;margin:0 0 12px;">${locale === "en" ? "We have received your message. Our team will review the context and get in touch to agree on the next steps." : "Recebemos sua mensagem. Nossa equipe vai analisar o contexto e entrar em contato para combinar os próximos passos."}</p>
     </div>
     <div style="text-align:center;padding:16px;">
-      <a href="https://rcdesign.com.br" style="display:inline-block;background:#00708C;color:#fff;text-decoration:none;padding:12px 24px;border-radius:10px;font-size:14px;font-weight:600;">Visitar o site</a>
+      <a href="https://rcdesign.com.br${locale === "en" ? "/en" : ""}" style="display:inline-block;background:#00708C;color:#fff;text-decoration:none;padding:12px 24px;border-radius:10px;font-size:14px;font-weight:600;">${locale === "en" ? "Visit the website" : "Visitar o site"}</a>
     </div>
     <p style="text-align:center;font-size:12px;color:rgba(1,44,64,0.4);margin-top:16px;">Rino · rcdesign.com.br</p>
   </div>
@@ -165,6 +170,6 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     const errorMessage = err instanceof Error ? err.message : String(err);
     console.error("[contact] Error:", errorMessage);
-    return NextResponse.json({ message: "Não foi possível enviar sua mensagem" }, { status: 500 });
+    return NextResponse.json({ message: translate("Não foi possível enviar sua mensagem", locale) }, { status: 500 });
   }
 }

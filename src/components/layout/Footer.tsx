@@ -1,74 +1,66 @@
+import { translate } from "@/lib/i18n/translate";
+import { localizeView } from "@/lib/i18n/view";
+import type { LocaleProps } from "@/lib/i18n/routes";
 import Link from "next/link";
 import { commercialServices } from "@/lib/commercial-services";
 import { productAnchor, type CatalogProduct } from "@/lib/catalog/products";
 import Image from "next/image";
 import { whatsappUrl } from "@/lib/utils";
-
 interface SiteSettings {
-  siteTitle?: string;
-  logoDark?: { asset: { url: string }; alt?: string };
-  contact?: {
-    email?: string;
-    whatsapp?: string;
-    whatsappMessage?: string;
-    city?: string;
-  };
-  social?: {
-    linkedin?: string;
-    github?: string;
-    instagram?: string;
-    twitter?: string;
-  };
+    siteTitle?: string;
+    logoDark?: {
+        asset: {
+            url: string;
+        };
+        alt?: string;
+    };
+    contact?: {
+        email?: string;
+        whatsapp?: string;
+        whatsappMessage?: string;
+        city?: string;
+    };
+    social?: {
+        linkedin?: string;
+        github?: string;
+        instagram?: string;
+        twitter?: string;
+    };
 }
-
 interface FooterProps {
-  settings?: SiteSettings | null;
-  products?: Pick<CatalogProduct, "_id" | "title" | "slug">[];
+    settings?: SiteSettings | null;
+    products?: Pick<CatalogProduct, "_id" | "title" | "slug">[];
 }
-
 const links = {
-  servicos: commercialServices.map(offer => ({ href: `/servicos#${offer.id}`, label: offer.title })),
-  empresa: [
-    { href: "/sobre", label: "Sobre a Rino" },
-    { href: "/projetos", label: "Cases e portfólio" },
-    { href: "/blog", label: "Blog" },
-    { href: "/contato", label: "Contato" },
-  ],
+    servicos: commercialServices.map(offer => ({ href: `/servicos#${offer.id}`, label: offer.title })),
+    empresa: [
+        { href: "/sobre", label: "Sobre a Rino" },
+        { href: "/projetos", label: "Cases e portfólio" },
+        { href: "/blog", label: "Blog" },
+        { href: "/contato", label: "Contato" },
+    ],
 };
-
-export function Footer({ settings, products = [] }: FooterProps) {
-  const year = new Date().getFullYear();
-  const siteTitle = settings?.siteTitle ?? "Rino";
-  const logoDarkUrl = settings?.logoDark?.asset?.url;
-  const logoDarkAlt = settings?.logoDark?.alt ?? siteTitle;
-  const city = settings?.contact?.city ?? "São Paulo, Brasil";
-  const email = settings?.contact?.email;
-  const whatsapp = settings?.contact?.whatsapp;
-  const wpMessage =
-    settings?.contact?.whatsappMessage ??
-    "Olá! Vim pelo site e quero saber mais.";
-  const linkedin = settings?.social?.linkedin;
-  const github = settings?.social?.github;
-  const instagram = settings?.social?.instagram;
-
-  return (
-    <footer className="bg-[#012C40] text-white">
+export function Footer({ settings, products = [], locale = "pt" }: FooterProps & LocaleProps) {
+    const year = new Date().getFullYear();
+    const siteTitle = settings?.siteTitle ?? "Rino";
+    const logoDarkUrl = settings?.logoDark?.asset?.url;
+    const logoDarkAlt = settings?.logoDark?.alt ?? siteTitle;
+    const city = settings?.contact?.city ?? "São Paulo, Brasil";
+    const email = settings?.contact?.email;
+    const whatsapp = settings?.contact?.whatsapp;
+    const wpMessage = settings?.contact?.whatsappMessage ??
+        "Olá! Vim pelo site e quero saber mais.";
+    const linkedin = settings?.social?.linkedin;
+    const github = settings?.social?.github;
+    const instagram = settings?.social?.instagram;
+    return localizeView((<footer className="bg-[#012C40] text-white">
       {/* Corpo principal */}
       <div className="container-rc py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Coluna brand */}
           <div className="lg:col-span-1">
             <Link href="/" className="flex items-center gap-2 mb-4 group w-fit">
-              {logoDarkUrl ? (
-                <Image
-                  src={logoDarkUrl}
-                  alt={logoDarkAlt}
-                  width={120}
-                  height={32}
-                  className="h-8 w-auto object-contain group-hover:opacity-80 transition-opacity"
-                />
-              ) : (
-                <>
+              {logoDarkUrl ? (<Image src={logoDarkUrl} alt={logoDarkAlt} width={120} height={32} className="h-8 w-auto object-contain group-hover:opacity-80 transition-opacity"/>) : (<>
                   <div className="w-8 h-8 rounded-lg bg-linear-to-br from-[#00708C] to-[#012C40] border border-white/20 flex items-center justify-center group-hover:scale-105 transition-transform">
                     <span className="text-white font-bold text-xs font-(family-name:--font-plus-jakarta)">
                       R
@@ -77,8 +69,7 @@ export function Footer({ settings, products = [] }: FooterProps) {
                   <span className="font-semibold text-white font-(family-name:--font-plus-jakarta)">
                     {siteTitle}
                   </span>
-                </>
-              )}
+                </>)}
             </Link>
 
             <p className="text-sm text-white/60 leading-relaxed mb-4 font-(family-name:--font-dm-sans)">
@@ -88,58 +79,25 @@ export function Footer({ settings, products = [] }: FooterProps) {
 
             {/* Contato */}
             <div className="flex flex-col gap-2 mb-4">
-              {email && (
-                <a
-                  href={`mailto:${email}`}
-                  className="text-xs text-white/50 hover:text-white/80 transition-colors font-(family-name:--font-dm-sans)"
-                >
+              {email && (<a href={`mailto:${email}`} className="text-xs text-white/50 hover:text-white/80 transition-colors font-(family-name:--font-dm-sans)">
                   {email}
-                </a>
-              )}
-              {whatsapp && (
-                <a
-                  href={whatsappUrl(whatsapp, wpMessage)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs text-white/50 hover:text-white/80 transition-colors font-(family-name:--font-dm-sans)"
-                >
+                </a>)}
+              {whatsapp && (<a href={whatsappUrl(whatsapp, translate(wpMessage, locale))} target="_blank" rel="noopener noreferrer" className="text-xs text-white/50 hover:text-white/80 transition-colors font-(family-name:--font-dm-sans)">
                   WhatsApp
-                </a>
-              )}
+                </a>)}
             </div>
 
             {/* Redes sociais */}
             <div className="flex gap-3">
-              {linkedin && (
-                <a
-                  href={linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs text-white/40 hover:text-white/70 transition-colors font-(family-name:--font-dm-sans)"
-                >
+              {linkedin && (<a href={linkedin} target="_blank" rel="noopener noreferrer" className="text-xs text-white/40 hover:text-white/70 transition-colors font-(family-name:--font-dm-sans)">
                   LinkedIn
-                </a>
-              )}
-              {github && (
-                <a
-                  href={github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs text-white/40 hover:text-white/70 transition-colors font-(family-name:--font-dm-sans)"
-                >
+                </a>)}
+              {github && (<a href={github} target="_blank" rel="noopener noreferrer" className="text-xs text-white/40 hover:text-white/70 transition-colors font-(family-name:--font-dm-sans)">
                   GitHub
-                </a>
-              )}
-              {instagram && (
-                <a
-                  href={instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs text-white/40 hover:text-white/70 transition-colors font-(family-name:--font-dm-sans)"
-                >
+                </a>)}
+              {instagram && (<a href={instagram} target="_blank" rel="noopener noreferrer" className="text-xs text-white/40 hover:text-white/70 transition-colors font-(family-name:--font-dm-sans)">
                   Instagram
-                </a>
-              )}
+                </a>)}
             </div>
 
             <p className="text-xs text-white/30 mt-4 font-(family-name:--font-dm-sans)">
@@ -153,16 +111,11 @@ export function Footer({ settings, products = [] }: FooterProps) {
               Serviços
             </h3>
             <ul className="flex flex-col gap-2.5">
-              {links.servicos.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-white/70 hover:text-white transition-colors font-(family-name:--font-dm-sans)"
-                  >
+              {links.servicos.map((link) => (<li key={link.label}>
+                  <Link href={link.href} className="text-sm text-white/70 hover:text-white transition-colors font-(family-name:--font-dm-sans)">
                     {link.label}
                   </Link>
-                </li>
-              ))}
+                </li>))}
             </ul>
           </div>
 
@@ -172,16 +125,11 @@ export function Footer({ settings, products = [] }: FooterProps) {
               Produtos
             </h3>
             <ul className="flex flex-col gap-2.5">
-              {products.map((product) => (
-                <li key={product._id}>
-                  <Link
-                    href={`/produtos#${productAnchor(product.slug.current)}`}
-                    className="text-sm text-white/70 hover:text-white transition-colors font-(family-name:--font-dm-sans)"
-                  >
+              {products.map((product) => (<li key={product._id}>
+                  <Link href={`/produtos#${productAnchor(product.slug.current)}`} className="text-sm text-white/70 hover:text-white transition-colors font-(family-name:--font-dm-sans)">
                     {product.title}
                   </Link>
-                </li>
-              ))}
+                </li>))}
             </ul>
           </div>
 
@@ -191,16 +139,11 @@ export function Footer({ settings, products = [] }: FooterProps) {
               Empresa
             </h3>
             <ul className="flex flex-col gap-2.5">
-              {links.empresa.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-white/70 hover:text-white transition-colors font-(family-name:--font-dm-sans)"
-                  >
+              {links.empresa.filter(link => locale !== "en" || link.href !== "/blog").map((link) => (<li key={link.label}>
+                  <Link href={link.href} className="text-sm text-white/70 hover:text-white transition-colors font-(family-name:--font-dm-sans)">
                     {link.label}
                   </Link>
-                </li>
-              ))}
+                </li>))}
             </ul>
           </div>
         </div>
@@ -213,21 +156,14 @@ export function Footer({ settings, products = [] }: FooterProps) {
             © {year} {siteTitle}. Todos os direitos reservados.
           </p>
           <div className="flex items-center gap-6">
-            <Link
-              href="/privacidade"
-              className="text-xs text-white/40 hover:text-white/70 transition-colors font-(family-name:--font-dm-sans)"
-            >
+            <Link href="/privacidade" className="text-xs text-white/40 hover:text-white/70 transition-colors font-(family-name:--font-dm-sans)">
               Privacidade
             </Link>
-            <Link
-              href="/termos"
-              className="text-xs text-white/40 hover:text-white/70 transition-colors font-(family-name:--font-dm-sans)"
-            >
+            <Link href="/termos" className="text-xs text-white/40 hover:text-white/70 transition-colors font-(family-name:--font-dm-sans)">
               Termos de uso
             </Link>
           </div>
         </div>
       </div>
-    </footer>
-  );
+    </footer>), locale);
 }

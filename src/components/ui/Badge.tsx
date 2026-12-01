@@ -10,12 +10,12 @@ interface BadgeProps {
 
 const variants: Record<Variant, string> = {
   default:
-    "bg-[rgba(0,112,140,0.08)] border border-[rgba(0,112,140,0.12)] text-[#00708C]",
-  teal: "bg-[rgba(0,112,140,0.08)] border border-[rgba(0,112,140,0.12)] text-[#00708C]",
+    "bg-[rgba(0,112,140,0.08)] border border-(--line) text-(--accent)",
+  teal: "bg-[rgba(0,112,140,0.08)] border border-(--line) text-(--accent)",
   red: "bg-[rgba(255,64,76,0.08)] border border-[rgba(255,64,76,0.12)] text-[#FF404C]",
   mint: "bg-[rgba(135,222,179,0.15)] border border-[rgba(135,222,179,0.3)] text-[#085041]",
   navy: "bg-[#012C40] text-white border border-[#012C40]",
-  outline: "bg-transparent border border-[rgba(0,112,140,0.3)] text-[#00708C]",
+  outline: "bg-transparent border border-(--line) text-(--accent)",
 };
 
 export function Badge({

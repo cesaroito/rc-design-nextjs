@@ -20,7 +20,7 @@
   --color-surface: var(--color-white);
   --color-surface-alt: color-mix(in srgb, var(--color-ice) 35%, white);
 
-  --color-text-primary: var(--color-navy);
+  --color-text-primary: var(--ink);
   --color-text-secondary: color-mix(
     in srgb,
     var(--color-navy) 60%,
@@ -75,13 +75,13 @@ h6 {
   font-weight: 500;
   line-height: 1.15;
   letter-spacing: -0.02em;
-  color: var(--color-navy);
+  color: var(--ink);
 }
 
 /* ─── Seleção de texto ──────────────────────────────────── */
 ::selection {
   background: color-mix(in srgb, var(--color-teal) 20%, transparent);
-  color: var(--color-navy);
+  color: var(--ink);
 }
 
 /* ─── Foco global ───────────────────────────────────────── */
@@ -137,11 +137,46 @@ h6 {
 /* ─── Prose (blog) ──────────────────────────────────────── */
 .prose {
   --tw-prose-body: var(--color-text-primary);
-  --tw-prose-headings: var(--color-navy);
-  --tw-prose-links: var(--color-teal);
-  --tw-prose-bold: var(--color-navy);
+  --tw-prose-headings: var(--ink);
+  --tw-prose-links: var(--accent);
+  --tw-prose-bold: var(--ink);
   --tw-prose-code: var(--color-teal);
   --tw-prose-pre-bg: color-mix(in srgb, var(--color-navy) 4%, white);
   --tw-prose-hr: var(--color-border);
   --tw-prose-quote-borders: var(--color-teal);
 }
+
+/* Shared semantic colors: light and dark use the same content and layout. */
+:root { color-scheme: light; --surface:#fff; --surface-alt:#edf3f5; --page-bg:#f8fafb; --ink:#012c40; --accent:#00708c; --line:rgba(0,112,140,.15); }
+:root[data-theme="dark"] { color-scheme:dark; --surface:#132430; --surface-alt:#1b3341; --page-bg:#0c1922; --ink:#edf5f9; --accent:#7ed6e8; --line:rgba(146,203,222,.24); --color-bg:var(--page-bg); --color-surface:var(--surface); --color-surface-alt:var(--surface-alt); --color-text-secondary:#bdcdd7; --color-text-muted:#a2b8c6; --color-border:var(--line); }
+:root { --ink-40:rgba(1,44,64,0.4); }
+:root[data-theme="dark"] { --ink-40:rgba(237,245,249,0.68); }
+:root { --ink-45:rgba(1,44,64,0.45); }
+:root[data-theme="dark"] { --ink-45:rgba(237,245,249,0.68); }
+:root { --ink-50:rgba(1,44,64,0.5); }
+:root[data-theme="dark"] { --ink-50:rgba(237,245,249,0.68); }
+:root { --ink-55:rgba(1,44,64,0.55); }
+:root[data-theme="dark"] { --ink-55:rgba(237,245,249,0.68); }
+:root { --ink-60:rgba(1,44,64,0.6); }
+:root[data-theme="dark"] { --ink-60:rgba(237,245,249,0.68); }
+:root { --ink-65:rgba(1,44,64,0.65); }
+:root[data-theme="dark"] { --ink-65:rgba(237,245,249,0.68); }
+:root { --ink-70:rgba(1,44,64,0.7); }
+:root[data-theme="dark"] { --ink-70:rgba(237,245,249,0.7); }
+:root { --ink-75:rgba(1,44,64,0.75); }
+:root[data-theme="dark"] { --ink-75:rgba(237,245,249,0.75); }
+:root { --ink-80:rgba(1,44,64,0.8); }
+:root[data-theme="dark"] { --ink-80:rgba(237,245,249,0.8); }
+:root { --ink-85:rgba(1,44,64,0.85); }
+:root[data-theme="dark"] { --ink-85:rgba(237,245,249,0.85); }
+:root { --ink-90:rgba(1,44,64,0.9); }
+:root[data-theme="dark"] { --ink-90:rgba(237,245,249,0.9); }
+
+html,body { background-color:var(--page-bg); }
+.theme-logo-dark { display:none; }
+[data-theme="dark"] .theme-logo-light { display:none; }
+[data-theme="dark"] .theme-logo-dark { display:block; }
+[data-theme="dark"] .prose { --tw-prose-body:var(--ink); --tw-prose-headings:var(--ink); --tw-prose-bold:var(--ink); --tw-prose-counters:var(--accent); --tw-prose-bullets:var(--accent); --tw-prose-links:var(--accent); }
+[data-theme="dark"] .bg-red-50 { background-color:#381e26; }
+[data-theme="dark"] .text-red-800 { color:#ffb7bf; }
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }

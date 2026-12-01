@@ -66,10 +66,10 @@ const portableTextComponents = {
             width={1600}
             height={900}
             sizes="(min-width: 1024px) 768px, 100vw"
-            className="w-full h-auto rounded-xl border border-[rgba(0,112,140,0.12)] shadow-md"
+            className="w-full h-auto rounded-xl border border-(--line) shadow-md"
           />
           {value.caption && (
-            <figcaption className="text-center text-xs text-[rgba(1,44,64,0.5)] mt-2 font-(family-name:--font-dm-sans)">
+            <figcaption className="text-center text-xs text-[color:var(--ink-50)] mt-2 font-(family-name:--font-dm-sans)">
               {value.caption}
             </figcaption>
           )}
@@ -78,9 +78,9 @@ const portableTextComponents = {
     },
     callout: ({ value }: { value: { type: string; text: string } }) => {
       const styles: Record<string, string> = {
-        info: "border-[#00708C] bg-[rgba(0,112,140,0.06)] text-[#012C40]",
-        warning: "border-[#FF404C] bg-[rgba(255,64,76,0.06)] text-[#012C40]",
-        tip: "border-[#87DEB3] bg-[rgba(135,222,179,0.1)] text-[#012C40]",
+        info: "border-[#00708C] bg-[rgba(0,112,140,0.06)] text-(--ink)",
+        warning: "border-[#FF404C] bg-[rgba(255,64,76,0.06)] text-(--ink)",
+        tip: "border-[#87DEB3] bg-[rgba(135,222,179,0.1)] text-(--ink)",
         success: "border-[#87DEB3] bg-[rgba(135,222,179,0.15)] text-[#085041]",
       };
       const icons: Record<string, string> = {
@@ -107,7 +107,7 @@ const portableTextComponents = {
     }: {
       value: { language?: string; filename?: string; code: string };
     }) => (
-      <div className="my-6 rounded-xl overflow-hidden border border-[rgba(0,112,140,0.12)]">
+      <div className="my-6 rounded-xl overflow-hidden border border-(--line)">
         {value.filename && (
           <div className="bg-[#012C40] px-4 py-2 flex items-center justify-between">
             <span className="text-xs text-white/60 font-mono">
@@ -128,29 +128,29 @@ const portableTextComponents = {
   },
   block: {
     h2: ({ children }: { children?: React.ReactNode }) => (
-      <h2 className="font-(family-name:--font-plus-jakarta) font-semibold text-[#012C40] text-2xl mt-10 mb-4">
+      <h2 className="font-(family-name:--font-plus-jakarta) font-semibold text-(--ink) text-2xl mt-10 mb-4">
         {children}
       </h2>
     ),
     h3: ({ children }: { children?: React.ReactNode }) => (
-      <h3 className="font-(family-name:--font-plus-jakarta) font-semibold text-[#012C40] text-xl mt-8 mb-3">
+      <h3 className="font-(family-name:--font-plus-jakarta) font-semibold text-(--ink) text-xl mt-8 mb-3">
         {children}
       </h3>
     ),
     normal: ({ children }: { children?: React.ReactNode }) => (
-      <p className="text-[rgba(1,44,64,0.75)] leading-relaxed mb-4 font-(family-name:--font-dm-sans)">
+      <p className="text-[color:var(--ink-75)] leading-relaxed mb-4 font-(family-name:--font-dm-sans)">
         {children}
       </p>
     ),
     blockquote: ({ children }: { children?: React.ReactNode }) => (
-      <blockquote className="border-l-4 border-[#00708C] pl-5 my-6 italic text-[rgba(1,44,64,0.7)] font-(family-name:--font-dm-sans)">
+      <blockquote className="border-l-4 border-[#00708C] pl-5 my-6 italic text-[color:var(--ink-70)] font-(family-name:--font-dm-sans)">
         {children}
       </blockquote>
     ),
   },
   marks: {
     strong: ({ children }: { children?: React.ReactNode }) => (
-      <strong className="font-semibold text-[#012C40]">{children}</strong>
+      <strong className="font-semibold text-(--ink)">{children}</strong>
     ),
     em: ({ children }: { children?: React.ReactNode }) => (
       <em className="italic">{children}</em>
@@ -174,7 +174,7 @@ const portableTextComponents = {
           href={href}
           target={isExternal ? "_blank" : undefined}
           rel={isExternal ? "noopener noreferrer" : undefined}
-          className="text-[#00708C] underline underline-offset-2 hover:text-[#012C40] transition-colors"
+          className="text-(--accent) underline underline-offset-2 hover:text-(--ink) transition-colors"
         >
           {children}
         </a>
@@ -183,12 +183,12 @@ const portableTextComponents = {
   },
   list: {
     bullet: ({ children }: { children?: React.ReactNode }) => (
-      <ul className="list-disc list-inside space-y-2 mb-4 text-[rgba(1,44,64,0.75)] font-(family-name:--font-dm-sans)">
+      <ul className="list-disc list-inside space-y-2 mb-4 text-[color:var(--ink-75)] font-(family-name:--font-dm-sans)">
         {children}
       </ul>
     ),
     number: ({ children }: { children?: React.ReactNode }) => (
-      <ol className="list-decimal list-inside space-y-2 mb-4 text-[rgba(1,44,64,0.75)] font-(family-name:--font-dm-sans)">
+      <ol className="list-decimal list-inside space-y-2 mb-4 text-[color:var(--ink-75)] font-(family-name:--font-dm-sans)">
         {children}
       </ol>
     ),
@@ -199,12 +199,12 @@ export function BlogPostClient({ post }: BlogPostClientProps) {
   return (
     <div>
       {/* Hero */}
-      <div className="px-4 md:px-6 py-12 md:py-16 border-b border-[rgba(0,112,140,0.08)] bg-white">
+      <div className="px-4 md:px-6 py-12 md:py-16 border-b border-(--line) bg-(--surface)">
         <div className="max-w-4xl mx-auto">
           {/* Breadcrumb */}
           <Link
             href="/blog"
-            className="inline-flex items-center gap-2 text-sm text-[rgba(1,44,64,0.5)] hover:text-[#00708C] transition-colors mb-8 font-(family-name:--font-dm-sans)"
+            className="inline-flex items-center gap-2 text-sm text-[color:var(--ink-50)] hover:text-(--accent) transition-colors mb-8 font-(family-name:--font-dm-sans)"
           >
             <ArrowLeft className="w-4 h-4" />
             Voltar ao blog
@@ -216,7 +216,7 @@ export function BlogPostClient({ post }: BlogPostClientProps) {
               {post.categories.map((cat) => (
                 <span
                   key={cat}
-                  className="text-xs px-3 py-1 rounded-full bg-[rgba(0,112,140,0.08)] border border-[rgba(0,112,140,0.12)] text-[#00708C] font-medium font-(family-name:--font-dm-sans)"
+                  className="text-xs px-3 py-1 rounded-full bg-[rgba(0,112,140,0.08)] border border-(--line) text-(--accent) font-medium font-(family-name:--font-dm-sans)"
                 >
                   {categoryLabels[cat] ?? cat}
                 </span>
@@ -225,17 +225,17 @@ export function BlogPostClient({ post }: BlogPostClientProps) {
           )}
 
           {/* Título */}
-          <h1 className="font-(family-name:--font-plus-jakarta) font-semibold text-[#012C40] text-3xl md:text-4xl lg:text-5xl leading-tight mb-6 text-balance">
+          <h1 className="font-(family-name:--font-plus-jakarta) font-semibold text-(--ink) text-3xl md:text-4xl lg:text-5xl leading-tight mb-6 text-balance">
             {post.title}
           </h1>
 
           {/* Excerpt */}
-          <p className="text-lg text-[rgba(1,44,64,0.65)] leading-relaxed mb-8 font-(family-name:--font-dm-sans)">
+          <p className="text-lg text-[color:var(--ink-65)] leading-relaxed mb-8 font-(family-name:--font-dm-sans)">
             {post.excerpt}
           </p>
 
           {/* Meta */}
-          <div className="flex items-center gap-6 flex-wrap pt-6 border-t border-[rgba(0,112,140,0.08)]">
+          <div className="flex items-center gap-6 flex-wrap pt-6 border-t border-(--line)">
             {post.author && (
               <div className="flex items-center gap-3">
                 {post.author.photo?.asset?.url ? (
@@ -254,11 +254,11 @@ export function BlogPostClient({ post }: BlogPostClientProps) {
                   </div>
                 )}
                 <div>
-                  <div className="text-sm font-semibold text-[#012C40] font-(family-name:--font-dm-sans)">
+                  <div className="text-sm font-semibold text-(--ink) font-(family-name:--font-dm-sans)">
                     {post.author.name}
                   </div>
                   {post.author.role && (
-                    <div className="text-xs text-[rgba(1,44,64,0.5)] font-(family-name:--font-dm-sans)">
+                    <div className="text-xs text-[color:var(--ink-50)] font-(family-name:--font-dm-sans)">
                       {post.author.role}
                     </div>
                   )}
@@ -266,7 +266,7 @@ export function BlogPostClient({ post }: BlogPostClientProps) {
               </div>
             )}
             {post.publishedAt && (
-              <div className="flex items-center gap-2 text-sm text-[rgba(1,44,64,0.5)] font-(family-name:--font-dm-sans)">
+              <div className="flex items-center gap-2 text-sm text-[color:var(--ink-50)] font-(family-name:--font-dm-sans)">
                 <Calendar className="w-4 h-4" />
                 {formatDate(post.publishedAt)}
               </div>
@@ -277,7 +277,7 @@ export function BlogPostClient({ post }: BlogPostClientProps) {
 
       {/* Imagem de capa */}
       {post.coverImage?.asset?.url && (
-        <div className="px-4 md:px-6 py-8 bg-[#f8fafb] border-b border-[rgba(0,112,140,0.08)]">
+        <div className="px-4 md:px-6 py-8 bg-(--page-bg) border-b border-(--line)">
           <div className="max-w-4xl mx-auto">
             <Image
               src={post.coverImage.asset.url}
@@ -285,14 +285,14 @@ export function BlogPostClient({ post }: BlogPostClientProps) {
               width={1600}
               height={900}
               sizes="(min-width: 1024px) 896px, 100vw"
-              className="w-full h-auto rounded-2xl border border-[rgba(0,112,140,0.12)] shadow-xl"
+              className="w-full h-auto rounded-2xl border border-(--line) shadow-xl"
             />
           </div>
         </div>
       )}
 
       {/* Conteúdo */}
-      <div className="px-4 md:px-6 py-12 bg-white">
+      <div className="px-4 md:px-6 py-12 bg-(--surface)">
         <div className="max-w-3xl mx-auto">
           {post.body && post.body.length > 0 ? (
             <PortableText
@@ -300,7 +300,7 @@ export function BlogPostClient({ post }: BlogPostClientProps) {
               components={portableTextComponents}
             />
           ) : (
-            <p className="text-[rgba(1,44,64,0.5)] font-(family-name:--font-dm-sans)">
+            <p className="text-[color:var(--ink-50)] font-(family-name:--font-dm-sans)">
               Conteúdo em breve.
             </p>
           )}
@@ -309,9 +309,9 @@ export function BlogPostClient({ post }: BlogPostClientProps) {
 
       {/* Posts relacionados */}
       {post.relatedPosts && post.relatedPosts.length > 0 && (
-        <div className="px-4 md:px-6 py-12 bg-[#f8fafb] border-t border-[rgba(0,112,140,0.08)]">
+        <div className="px-4 md:px-6 py-12 bg-(--page-bg) border-t border-(--line)">
           <div className="max-w-4xl mx-auto">
-            <h2 className="font-(family-name:--font-plus-jakarta) font-semibold text-[#012C40] text-2xl mb-8">
+            <h2 className="font-(family-name:--font-plus-jakarta) font-semibold text-(--ink) text-2xl mb-8">
               Artigos relacionados
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -319,12 +319,12 @@ export function BlogPostClient({ post }: BlogPostClientProps) {
                 <Link
                   key={related._id}
                   href={`/blog/${related.slug.current}`}
-                  className="group bg-white border border-[rgba(0,112,140,0.12)] rounded-2xl p-6 hover:border-[#00708C] hover:shadow-lg transition-all"
+                  className="group bg-(--surface) border border-(--line) rounded-2xl p-6 hover:border-[#00708C] hover:shadow-lg transition-all"
                 >
-                  <h3 className="font-(family-name:--font-plus-jakarta) font-semibold text-[#012C40] text-lg mb-2 group-hover:text-[#00708C] transition-colors">
+                  <h3 className="font-(family-name:--font-plus-jakarta) font-semibold text-(--ink) text-lg mb-2 group-hover:text-(--accent) transition-colors">
                     {related.title}
                   </h3>
-                  <p className="text-sm text-[rgba(1,44,64,0.6)] leading-relaxed line-clamp-2 font-(family-name:--font-dm-sans)">
+                  <p className="text-sm text-[color:var(--ink-60)] leading-relaxed line-clamp-2 font-(family-name:--font-dm-sans)">
                     {related.excerpt}
                   </p>
                 </Link>
@@ -335,13 +335,13 @@ export function BlogPostClient({ post }: BlogPostClientProps) {
       )}
 
       {/* CTA */}
-      <div className="px-4 md:px-6 py-12 border-t border-[rgba(0,112,140,0.08)]">
+      <div className="px-4 md:px-6 py-12 border-t border-(--line)">
         <div className="max-w-3xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
           <div>
-            <div className="font-(family-name:--font-plus-jakarta) font-semibold text-[#012C40] text-xl mb-1">
+            <div className="font-(family-name:--font-plus-jakarta) font-semibold text-(--ink) text-xl mb-1">
               Gostou do conteúdo?
             </div>
-            <div className="text-sm text-[rgba(1,44,64,0.5)] font-(family-name:--font-dm-sans)">
+            <div className="text-sm text-[color:var(--ink-50)] font-(family-name:--font-dm-sans)">
               Fale com a gente sobre o seu projeto.
             </div>
           </div>
