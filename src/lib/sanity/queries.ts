@@ -107,7 +107,10 @@ export const postBySlugQuery = groq`
     _id, title, slug, publishedAt, excerpt, categories,
     coverImage { ${img} },
     author->{ name, role, bio, photo { ${img} }, linkedIn },
-    body,
+    body[]{
+      ...,
+      _type == "image" => { ${img} }
+    },
     relatedPosts[]->{ _id, title, slug, excerpt, coverImage { ${img} } },
     ${seo}
   }
