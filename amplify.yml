@@ -12,6 +12,7 @@ frontend:
         - echo "CONTACT_FROM_EMAIL=$CONTACT_FROM_EMAIL" >> .env.production
         - echo "CONTACT_TO_EMAIL=$CONTACT_TO_EMAIL" >> .env.production
         - echo "RINO_HOMOLOGACAO=$RINO_HOMOLOGACAO" >> .env.production
+        - node -e "require('node:fs').rmSync('.next/cache/fetch-cache', { recursive:true, force:true })"
         - npm run build
   artifacts:
     baseDirectory: .next
