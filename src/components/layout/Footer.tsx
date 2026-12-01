@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { commercialServices } from "@/lib/commercial-services";
+import { productAnchor, type CatalogProduct } from "@/lib/catalog/products";
 import Image from "next/image";
 import { whatsappUrl } from "@/lib/utils";
 
@@ -21,31 +23,22 @@ interface SiteSettings {
 
 interface FooterProps {
   settings?: SiteSettings | null;
+  products?: Pick<CatalogProduct, "_id" | "title" | "slug">[];
 }
 
 const links = {
-  servicos: [
-    { href: "/servicos", label: "Projetos personalizados" },
-    { href: "/servicos", label: "Análise de dados" },
-    { href: "/servicos", label: "Painéis para clientes" },
-    { href: "/servicos", label: "Games corporativos" },
-    { href: "/servicos", label: "IA para o negócio" },
-  ],
-  produtos: [
-    { href: "/produtos", label: "CuidoDeVocê" },
-    { href: "/produtos", label: "ArcadePulse" },
-  ],
+  servicos: commercialServices.map(offer => ({ href: `/servicos#${offer.id}`, label: offer.title })),
   empresa: [
-    { href: "/sobre", label: "Sobre a RC Design" },
+    { href: "/sobre", label: "Sobre a Rino" },
     { href: "/projetos", label: "Cases e portfólio" },
     { href: "/blog", label: "Blog" },
     { href: "/contato", label: "Contato" },
   ],
 };
 
-export function Footer({ settings }: FooterProps) {
+export function Footer({ settings, products = [] }: FooterProps) {
   const year = new Date().getFullYear();
-  const siteTitle = settings?.siteTitle ?? "RC Design";
+  const siteTitle = settings?.siteTitle ?? "Rino";
   const logoDarkUrl = settings?.logoDark?.asset?.url;
   const logoDarkAlt = settings?.logoDark?.alt ?? siteTitle;
   const city = settings?.contact?.city ?? "São Paulo, Brasil";
@@ -78,7 +71,7 @@ export function Footer({ settings }: FooterProps) {
                 <>
                   <div className="w-8 h-8 rounded-lg bg-linear-to-br from-[#00708C] to-[#012C40] border border-white/20 flex items-center justify-center group-hover:scale-105 transition-transform">
                     <span className="text-white font-bold text-xs font-(family-name:--font-plus-jakarta)">
-                      RC
+                      R
                     </span>
                   </div>
                   <span className="font-semibold text-white font-(family-name:--font-plus-jakarta)">
@@ -89,8 +82,8 @@ export function Footer({ settings }: FooterProps) {
             </Link>
 
             <p className="text-sm text-white/60 leading-relaxed mb-4 font-(family-name:--font-dm-sans)">
-              Tecnologia que escala com o seu negócio. Projetos personalizados,
-              IA aplicada e produtos prontos para usar.
+              Software sob medida, dados e automação para operações complexas.
+              Conheça nossos serviços, produtos e cases.
             </p>
 
             {/* Contato */}
@@ -179,13 +172,13 @@ export function Footer({ settings }: FooterProps) {
               Produtos
             </h3>
             <ul className="flex flex-col gap-2.5">
-              {links.produtos.map((link) => (
-                <li key={link.label}>
+              {products.map((product) => (
+                <li key={product._id}>
                   <Link
-                    href={link.href}
+                    href={`/produtos#${productAnchor(product.slug.current)}`}
                     className="text-sm text-white/70 hover:text-white transition-colors font-(family-name:--font-dm-sans)"
                   >
-                    {link.label}
+                    {product.title}
                   </Link>
                 </li>
               ))}

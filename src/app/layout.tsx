@@ -1,3 +1,4 @@
+import { commercialDescription } from "@/lib/page-metadata";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { GoogleTagManager } from "@next/third-parties/google";
@@ -30,15 +31,15 @@ export async function generateMetadata(): Promise<Metadata> {
     tags: ["settings"],
   });
 
-  const title = settings?.siteTitle ?? "RC Design";
+  const title = settings?.siteTitle ?? "Rino";
   const description =
-    settings?.siteDescription ?? "Tecnologia que escala com o seu negócio.";
+    settings?.siteDescription?.replace(/\bRC Design\b/g, "Rino") ?? commercialDescription;
   const url = settings?.siteUrl ?? "https://rcdesign.com.br";
 
   return {
     metadataBase: new URL(url),
     title: {
-      default: `${title} — Tecnologia que escala com o seu negócio`,
+      default: `${title} — Software, dados e automação`,
       template: `%s | ${title}`,
     },
     description,
@@ -57,14 +58,13 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: "pt_BR",
       url,
       siteName: title,
-      title: `${title} — Tecnologia que escala com o seu negócio`,
+      title: `${title} — Software, dados e automação`,
       description,
     },
     twitter: {
       card: "summary_large_image",
-      creator: "@rcdesign",
     },
-    robots: {
+    robots: process.env.RINO_HOMOLOGACAO === "1" ? { index: false, follow: false } : {
       index: true,
       follow: true,
       googleBot: {
@@ -93,7 +93,7 @@ export default async function RootLayout({
     tags: ["settings"],
   });
 
-  const gtmId = settings?.gtmId;
+  const gtmId = process.env.RINO_HOMOLOGACAO === "1" ? undefined : settings?.gtmId;
 
   return (
     <html lang="pt-BR" suppressHydrationWarning>
@@ -109,7 +109,7 @@ export default async function RootLayout({
         <WebSiteJsonLd
           siteTitle={settings?.siteTitle}
           siteUrl={settings?.siteUrl}
-          siteDescription={settings?.siteDescription}
+          siteDescription={settings?.siteDescription?.replace(/\bRC Design\b/g, "Rino") ?? commercialDescription}
         />
         {children}
         {gtmId ? <GoogleTagManager gtmId={gtmId} /> : null}

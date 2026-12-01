@@ -3,14 +3,28 @@ import { type NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
   const secret = req.nextUrl.searchParams.get("secret");
+  const configuredSecret = process.env.SANITY_REVALIDATE_SECRET;
 
-  if (secret !== process.env.SANITY_REVALIDATE_SECRET) {
+  if (!configuredSecret || !secret || secret !== configuredSecret) {
     return NextResponse.json({ message: "Invalid secret" }, { status: 401 });
   }
 
+  let body: unknown;
   try {
-    const body = await req.json();
-    const documentType = body?._type as string | undefined;
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ message: "Invalid JSON" }, { status: 400 });
+  }
+
+  if (
+    !body || typeof body !== "object" || Array.isArray(body) ||
+    ("_type" in body && typeof body._type !== "string")
+  ) {
+    return NextResponse.json({ message: "Invalid payload" }, { status: 400 });
+  }
+
+  try {
+    const documentType = "_type" in body ? body._type as string : undefined;
 
     const tagMap: Record<string, string[]> = {
       project: ["sanity", "projects"],

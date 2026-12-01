@@ -1,8 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 const projectTypeLabels: Record<string, string> = {
   "projeto-personalizado": "Projeto personalizado",
   "analise-dados": "Análise de dados",
@@ -21,14 +19,52 @@ const budgetLabels: Record<string, string> = {
   "nao-definido": "Ainda não definido",
 };
 
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    };
+    return entities[character];
+  });
+}
+
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const { name, email, company, projectType, budget, message } = body;
+    const isHomologacao = process.env.RINO_HOMOLOGACAO === "1";
+    const from = process.env.CONTACT_FROM_EMAIL?.trim();
+    const to = process.env.CONTACT_TO_EMAIL?.trim();
+    if (!process.env.RESEND_API_KEY?.trim() || (isHomologacao && (!from || !to))) {
+      console.error("[contact] Missing email configuration");
+      return NextResponse.json({ message: "Formulário temporariamente indisponível" }, { status: 503 });
+    }
+    const resend = new Resend(process.env.RESEND_API_KEY);
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ message: "Dados inválidos" }, { status: 400 });
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ message: "Dados inválidos" }, { status: 400 });
+    }
+    const fields = body as Record<string, unknown>;
+    const { name, email: inputEmail, company = "", projectType = "", budget = "", message } = fields;
+    const email = typeof inputEmail === "string" ? inputEmail.trim() : inputEmail;
 
-    if (!name || !email || !projectType) {
+    if (
+      typeof name !== "string" || !name.trim() || name.length > 120 ||
+      typeof email !== "string" || email.length > 254 ||
+      typeof projectType !== "string" || (projectType !== "" && !Object.hasOwn(projectTypeLabels, projectType)) ||
+      typeof company !== "string" || company.length > 160 ||
+      typeof budget !== "string" || (budget && !Object.hasOwn(budgetLabels, budget)) ||
+      typeof message !== "string" || !message.trim() || message.length > 5000
+    ) {
       return NextResponse.json(
-        { message: "Campos obrigatórios faltando" },
+        { message: "Confira os campos do formulário" },
         { status: 400 },
       );
     }
@@ -38,14 +74,25 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: "E-mail inválido" }, { status: 400 });
     }
 
-    const fromEmail = "RC Design <dev@rcdesign.com.br>";
-    const toEmail = "dev@rcdesign.com.br";
+    if (isHomologacao && email.trim().toLowerCase() !== to?.toLowerCase()) {
+      return NextResponse.json({ message: "Use o e-mail configurado para testes" }, { status: 400 });
+    }
+
+    const fromEmail = from || "RC Design <dev@rcdesign.com.br>";
+    const toEmail = to || "dev@rcdesign.com.br";
+    const safeName = escapeHtml(name.trim());
+    const safeEmail = escapeHtml(email);
+    const safeCompany = escapeHtml(company);
+    const safeMessage = escapeHtml(message);
+    const projectTypeLabel = projectType ? projectTypeLabels[projectType] : "Contato pelo site";
+    const budgetLabel = budget ? budgetLabels[budget] : "";
 
     // Email interno para a RC Design
-    await resend.emails.send({
+    const internalDelivery = await resend.emails.send({
       from: fromEmail,
       to: toEmail,
-      subject: `[RC Design] Novo contato: ${projectTypeLabels[projectType] ?? projectType} — ${name}`,
+      replyTo: email,
+      subject: `[Rino] Novo contato: ${projectTypeLabel} — ${name.trim().replace(/[\r\n]/g, " ")}`,
       html: `
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -54,32 +101,36 @@ export async function POST(req: NextRequest) {
   <div style="max-width:600px;margin:0 auto;padding:32px 16px;">
     <div style="background:#012C40;border-radius:12px;padding:24px;margin-bottom:24px;">
       <h1 style="color:#fff;font-size:20px;margin:0 0 4px;">Novo contato recebido</h1>
-      <p style="color:rgba(255,255,255,0.6);font-size:14px;margin:0;">RC Design · Site institucional</p>
+      <p style="color:rgba(255,255,255,0.6);font-size:14px;margin:0;">Rino · Site institucional</p>
     </div>
     <div style="background:#fff;border:1px solid rgba(0,112,140,0.12);border-radius:12px;padding:24px;margin-bottom:16px;">
       <table style="width:100%;border-collapse:collapse;font-size:14px;">
-        <tr><td style="padding:10px 0;color:rgba(1,44,64,0.5);width:140px;">Nome</td><td style="padding:10px 0;color:#012C40;font-weight:600;">${name}</td></tr>
-        <tr style="border-top:1px solid rgba(0,112,140,0.08);"><td style="padding:10px 0;color:rgba(1,44,64,0.5);">E-mail</td><td style="padding:10px 0;"><a href="mailto:${email}" style="color:#00708C;">${email}</a></td></tr>
-        ${company ? `<tr style="border-top:1px solid rgba(0,112,140,0.08);"><td style="padding:10px 0;color:rgba(1,44,64,0.5);">Empresa</td><td style="padding:10px 0;color:#012C40;">${company}</td></tr>` : ""}
-        <tr style="border-top:1px solid rgba(0,112,140,0.08);"><td style="padding:10px 0;color:rgba(1,44,64,0.5);">Tipo</td><td style="padding:10px 0;color:#012C40;">${projectTypeLabels[projectType] ?? projectType}</td></tr>
-        ${budget ? `<tr style="border-top:1px solid rgba(0,112,140,0.08);"><td style="padding:10px 0;color:rgba(1,44,64,0.5);">Investimento</td><td style="padding:10px 0;color:#012C40;">${budgetLabels[budget] ?? budget}</td></tr>` : ""}
-        ${message ? `<tr style="border-top:1px solid rgba(0,112,140,0.08);"><td style="padding:10px 0;color:rgba(1,44,64,0.5);">Mensagem</td><td style="padding:10px 0;color:#012C40;white-space:pre-wrap;">${message}</td></tr>` : ""}
+        <tr><td style="padding:10px 0;color:rgba(1,44,64,0.5);width:140px;">Nome</td><td style="padding:10px 0;color:#012C40;font-weight:600;">${safeName}</td></tr>
+        <tr style="border-top:1px solid rgba(0,112,140,0.08);"><td style="padding:10px 0;color:rgba(1,44,64,0.5);">E-mail</td><td style="padding:10px 0;"><a href="mailto:${safeEmail}" style="color:#00708C;">${safeEmail}</a></td></tr>
+        ${company ? `<tr style="border-top:1px solid rgba(0,112,140,0.08);"><td style="padding:10px 0;color:rgba(1,44,64,0.5);">Empresa</td><td style="padding:10px 0;color:#012C40;">${safeCompany}</td></tr>` : ""}
+        <tr style="border-top:1px solid rgba(0,112,140,0.08);"><td style="padding:10px 0;color:rgba(1,44,64,0.5);">Tipo</td><td style="padding:10px 0;color:#012C40;">${projectTypeLabel}</td></tr>
+        ${budget ? `<tr style="border-top:1px solid rgba(0,112,140,0.08);"><td style="padding:10px 0;color:rgba(1,44,64,0.5);">Investimento</td><td style="padding:10px 0;color:#012C40;">${budgetLabel}</td></tr>` : ""}
+        ${message ? `<tr style="border-top:1px solid rgba(0,112,140,0.08);"><td style="padding:10px 0;color:rgba(1,44,64,0.5);">Mensagem</td><td style="padding:10px 0;color:#012C40;white-space:pre-wrap;">${safeMessage}</td></tr>` : ""}
       </table>
     </div>
     <div style="text-align:center;padding:16px;">
-      <a href="mailto:${email}" style="display:inline-block;background:#00708C;color:#fff;text-decoration:none;padding:12px 24px;border-radius:10px;font-size:14px;font-weight:600;">Responder agora</a>
+      <a href="mailto:${safeEmail}" style="display:inline-block;background:#00708C;color:#fff;text-decoration:none;padding:12px 24px;border-radius:10px;font-size:14px;font-weight:600;">Responder agora</a>
     </div>
-    <p style="text-align:center;font-size:12px;color:rgba(1,44,64,0.4);margin-top:16px;">RC Design · rcdesign.com.br</p>
+    <p style="text-align:center;font-size:12px;color:rgba(1,44,64,0.4);margin-top:16px;">Rino · rcdesign.com.br</p>
   </div>
 </body>
 </html>`,
     });
+    if (internalDelivery.error) {
+      throw new Error(`Resend: ${internalDelivery.error.message}`);
+    }
 
     // Email de confirmação para o cliente
-    await resend.emails.send({
+    try {
+      const confirmationDelivery = await resend.emails.send({
       from: fromEmail,
       to: email,
-      subject: "Recebemos seu contato — RC Design",
+      subject: "Recebemos seu contato — Rino",
       html: `
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -88,25 +139,32 @@ export async function POST(req: NextRequest) {
   <div style="max-width:600px;margin:0 auto;padding:32px 16px;">
     <div style="background:#012C40;border-radius:12px;padding:24px;margin-bottom:24px;text-align:center;">
       <h1 style="color:#fff;font-size:20px;margin:0 0 4px;">Mensagem recebida!</h1>
-      <p style="color:rgba(255,255,255,0.6);font-size:14px;margin:0;">RC Design</p>
+      <p style="color:rgba(255,255,255,0.6);font-size:14px;margin:0;">Rino</p>
     </div>
     <div style="background:#fff;border:1px solid rgba(0,112,140,0.12);border-radius:12px;padding:24px;margin-bottom:16px;">
-      <p style="color:#012C40;font-size:15px;margin:0 0 12px;">Olá, ${name.split(" ")[0]}!</p>
-      <p style="color:rgba(1,44,64,0.7);font-size:14px;line-height:1.7;margin:0 0 12px;">Recebemos seu contato sobre <strong style="color:#012C40;">${projectTypeLabels[projectType] ?? projectType}</strong> e retornaremos em até 4 horas nos dias úteis.</p>
+      <p style="color:#012C40;font-size:15px;margin:0 0 12px;">Olá, ${escapeHtml(name.trim().split(/\s+/)[0])}!</p>
+      <p style="color:rgba(1,44,64,0.7);font-size:14px;line-height:1.7;margin:0 0 12px;">Recebemos sua mensagem. Nossa equipe vai analisar o contexto e entrar em contato para combinar os próximos passos.</p>
     </div>
     <div style="text-align:center;padding:16px;">
       <a href="https://rcdesign.com.br" style="display:inline-block;background:#00708C;color:#fff;text-decoration:none;padding:12px 24px;border-radius:10px;font-size:14px;font-weight:600;">Visitar o site</a>
     </div>
-    <p style="text-align:center;font-size:12px;color:rgba(1,44,64,0.4);margin-top:16px;">RC Design · rcdesign.com.br</p>
+    <p style="text-align:center;font-size:12px;color:rgba(1,44,64,0.4);margin-top:16px;">Rino · rcdesign.com.br</p>
   </div>
 </body>
 </html>`,
     });
+      if (confirmationDelivery.error) {
+        console.error("[contact] Confirmation email failed");
+      }
+    } catch {
+      // O contato principal já foi aceito. Não induzir reenvio do lead.
+      console.error("[contact] Confirmation email failed");
+    }
 
     return NextResponse.json({ success: true });
   } catch (err) {
     const errorMessage = err instanceof Error ? err.message : String(err);
     console.error("[contact] Error:", errorMessage);
-    return NextResponse.json({ message: errorMessage }, { status: 500 });
+    return NextResponse.json({ message: "Não foi possível enviar sua mensagem" }, { status: 500 });
   }
 }

@@ -2,7 +2,7 @@ import { defineField, defineType } from 'sanity'
 
 export const product = defineType({
   name: 'product',
-  title: 'Produto (SaaS)',
+  title: 'Produto',
   type: 'document',
   groups: [
     { name: 'content', title: 'Conteúdo', default: true },
@@ -35,10 +35,13 @@ export const product = defineType({
     defineField({
       name: 'description',
       title: 'Descrição completa',
+      description: 'Exibida na página Produtos, abaixo do resumo.',
       type: 'array',
       group: 'content',
       of: [{ type: 'block' }],
     }),
+    defineField({ name: 'liveLinkLabel', title: 'Texto do botão de acesso', type: 'string', group: 'content', validation: (Rule) => Rule.max(60) }),
+    defineField({ name: 'availability', title: 'Condição de disponibilidade', description: 'Texto que distingue demonstração, proposta comercial e versões disponíveis. Substitui o selo genérico quando preenchido.', type: 'string', group: 'content' }),
     defineField({
       name: 'status',
       title: 'Status',
@@ -52,7 +55,7 @@ export const product = defineType({
         ],
         layout: 'radio',
       },
-      initialValue: 'ready',
+      description: 'Selecione a disponibilidade confirmada. Sem status, o site não exibe selo.',
     }),
     defineField({
       name: 'targetAudience',
@@ -96,12 +99,16 @@ export const product = defineType({
     defineField({
       name: 'demoUrl',
       title: 'URL de demonstração',
+      description: 'Opcional. Preencha apenas se houver uma demonstração disponível.',
       type: 'url',
       group: 'content',
     }),
+    defineField({ name: 'appStoreUrl', title: 'Download na App Store', type: 'url', group: 'content' }),
+    defineField({ name: 'googlePlayUrl', title: 'Download no Google Play', type: 'url', group: 'content' }),
     defineField({
       name: 'heroImage',
       title: 'Imagem principal',
+      description: 'Proporção 4:3. Tamanho sugerido: 1600 × 1200 px. Preencha o texto alternativo.',
       type: 'image',
       group: 'media',
       options: { hotspot: true },
@@ -109,7 +116,8 @@ export const product = defineType({
     }),
     defineField({
       name: 'screenshots',
-      title: 'Screenshots',
+      title: 'Capturas de tela',
+      description: 'Exibidas na galeria do produto. Use capturas reais e preencha texto alternativo e legenda.',
       type: 'array',
       group: 'media',
       of: [

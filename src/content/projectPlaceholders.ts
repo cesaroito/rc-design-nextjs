@@ -42,7 +42,7 @@ export const projectPlaceholders: ProjectRecord[] = [
     brandColor: "#012C40",
     tags: ["whatsapp", "ia", "gov"],
     techStack: ["Node.js", "WhatsApp API", "Supabase", "AWS"],
-    liveUrl: "https://cuidodevoce.ai.br",
+    liveUrl: "https://cuidodevoce.ia.br",
   },
   {
     _id: "3",

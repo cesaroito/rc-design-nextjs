@@ -1,13 +1,15 @@
+import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { sanityFetch } from "@/lib/sanity/fetch";
 import { allPostsQuery } from "@/lib/sanity/queries";
 import { BlogPageClient } from "@/components/sections/BlogPageClient";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Blog",
   description:
-    "Artigos sobre tecnologia, dados, IA e inovação. Conteúdo da RC Design para empresas e gestores.",
-};
+    "Artigos sobre tecnologia, dados, IA e inovação. Conteúdo da Rino para empresas e gestores.",
+  path: "/blog",
+});
 
 interface SanityPost {
   _id: string;

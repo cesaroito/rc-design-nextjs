@@ -35,7 +35,7 @@ export const siteSettingsQuery = groq`
 export const allProjectsQuery = groq`
   *[_type == "project"] | order(featured desc, publishedAt desc){
     _id, title, slug, client, tagline, featured,
-    publishedAt, brandColor, tags, techStack, liveUrl,
+    publishedAt, brandColor, tags, techStack, liveUrl, appStoreUrl, googlePlayUrl,
     heroImage { ${img} },
     services[]->{ _id, title, slug }
   }
@@ -54,10 +54,10 @@ export const featuredProjectsQuery = groq`
 export const projectBySlugQuery = groq`
   *[_type == "project" && slug.current == $slug][0]{
     _id, title, slug, client, tagline,
-    brandColor, tags, techStack, liveUrl,
+    brandColor, tags, techStack, liveUrl, appStoreUrl, googlePlayUrl,
     heroImage { ${img} },
     screenshots[]{ ${img} },
-    challenge, solution, results,
+    challenge, solution, results, summary, solutionHeading, liveLinkLabel, contactLinkLabel,
     services[]->{ _id, title, slug, icon },
     testimonial->{
       quote, authorName, authorRole, company,
@@ -85,9 +85,10 @@ export const allServicesQuery = groq`
 // ── Products ──────────────────────────────────────────────
 export const allProductsQuery = groq`
   *[_type == "product"] | order(_createdAt asc){
-    _id, title, slug, tagline, status,
-    targetAudience, features, liveUrl, demoUrl,
+    _id, title, slug, tagline, description, status, availability,
+    targetAudience, features, liveUrl, liveLinkLabel, demoUrl, appStoreUrl, googlePlayUrl,
     heroImage { ${img} },
+    screenshots[]{ _key, ${img} },
     ${seo}
   }
 `;

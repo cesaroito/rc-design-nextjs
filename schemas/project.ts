@@ -38,6 +38,10 @@ export const project = defineType({
       group: 'content',
       validation: (Rule) => Rule.required().max(120),
     }),
+    defineField({ name: 'summary', title: 'Resumo do case', type: 'text', rows: 4, group: 'content' }),
+    defineField({ name: 'solutionHeading', title: 'Título da seção Solução', type: 'string', group: 'content', validation: (Rule) => Rule.max(80) }),
+    defineField({ name: 'liveLinkLabel', title: 'Texto do botão de acesso', type: 'string', group: 'content', validation: (Rule) => Rule.max(60) }),
+    defineField({ name: 'contactLinkLabel', title: 'Texto do botão de contato', type: 'string', group: 'content', validation: (Rule) => Rule.max(60) }),
     defineField({
       name: 'featured',
       title: 'Projeto em destaque',
@@ -169,6 +173,8 @@ export const project = defineType({
       type: 'url',
       group: 'content',
     }),
+    defineField({ name: 'appStoreUrl', title: 'Download na App Store', type: 'url', group: 'content' }),
+    defineField({ name: 'googlePlayUrl', title: 'Download no Google Play', type: 'url', group: 'content' }),
     defineField({
       name: 'testimonial',
       title: 'Depoimento do cliente',

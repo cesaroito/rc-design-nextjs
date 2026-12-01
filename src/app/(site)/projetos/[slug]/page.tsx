@@ -1,8 +1,9 @@
+import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { sanityFetch } from "@/lib/sanity/fetch";
 import { projectBySlugQuery, projectSlugsQuery } from "@/lib/sanity/queries";
-import { CasePageClient } from "@/components/sections/CasePageClient";
+import { CasePageContent } from "@/components/sections/CasePageContent";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -14,10 +15,16 @@ interface SanityProject {
   slug: { current: string };
   client?: string;
   tagline: string;
+  summary?: string;
+  solutionHeading?: string;
+  liveLinkLabel?: string;
+  contactLinkLabel?: string;
   brandColor?: string;
   tags?: string[];
   techStack?: string[];
   liveUrl?: string;
+  appStoreUrl?: string;
+  googlePlayUrl?: string;
   challenge?: unknown[];
   solution?: unknown[];
   results?: { metric: string; value: string; description?: string }[];
@@ -33,6 +40,8 @@ interface SanityProject {
   seo?: {
     metaTitle?: string;
     metaDescription?: string;
+    noIndex?: boolean;
+    ogImage?: { asset?: { url?: string }; alt?: string };
   };
 }
 
@@ -54,14 +63,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     query: projectBySlugQuery,
     params: { slug },
     tags: ["projects"],
+    previewDrafts: true,
   });
 
   if (!project) return { title: "Projeto não encontrado" };
 
-  return {
+  return pageMetadata({
     title: project.seo?.metaTitle ?? project.title,
     description: project.seo?.metaDescription ?? project.tagline,
-  };
+    path: `/projetos/${encodeURIComponent(slug)}`,
+    image: project.seo?.ogImage ?? project.heroImage,
+    noIndex: project.seo?.noIndex,
+  });
 }
 
 export default async function CasePage({ params }: Props) {
@@ -71,9 +84,16 @@ export default async function CasePage({ params }: Props) {
     query: projectBySlugQuery,
     params: { slug },
     tags: ["projects"],
+    previewDrafts: true,
   });
 
   if (!project) notFound();
 
-  return <CasePageClient project={project} />;
+  // Revisão editorial autorizada em 26/11/2026: as métricas deste case
+  // aguardam comprovação. Não enviar esses resultados ao cliente até o aceite.
+  const reviewedProject = slug === "deolhoemvoce"
+    ? { ...project, results: [] }
+    : project;
+
+  return <CasePageContent project={reviewedProject} />;
 }

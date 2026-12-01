@@ -5,8 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Menu, X } from "lucide-react";
 import { NavLink } from "./NavLink";
-import { Button } from "@/components/ui/Button";
-import { cn, whatsappUrl } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 interface SiteSettings {
   siteTitle?: string;
@@ -33,11 +32,11 @@ export function Header({ settings }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
-  const siteTitle = settings?.siteTitle ?? "RC Design";
+  const siteTitle = settings?.siteTitle ?? "Rino";
   const logoUrl = settings?.logo?.asset?.url;
   const logoAlt = settings?.logo?.alt ?? siteTitle;
   const ctaHref = "/contato";
-  const ctaIsExternal = false;
+  const ctaClass = "inline-flex justify-center rounded-xl bg-[#012C40] px-5 py-3 text-sm font-semibold text-white hover:bg-[#00708C] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00708C]";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -78,7 +77,7 @@ export function Header({ settings }: HeaderProps) {
               <>
                 <div className="w-8 h-8 rounded-lg bg-linear-to-br from-[#00708C] to-[#012C40] flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-200">
                   <span className="text-white font-bold text-xs font-(family-name:--font-plus-jakarta)">
-                    RC
+                    R
                   </span>
                 </div>
                 <span className="font-semibold text-[#012C40] font-(family-name:--font-plus-jakarta) hidden sm:block">
@@ -99,25 +98,15 @@ export function Header({ settings }: HeaderProps) {
 
           {/* CTA desktop */}
           <div className="hidden lg:flex items-center gap-3">
-            {ctaIsExternal ? (
-              <a href={ctaHref} target="_blank" rel="noopener noreferrer">
-                <Button variant="primary" size="sm">
-                  Fale conosco
-                </Button>
-              </a>
-            ) : (
-              <Link href={ctaHref}>
-                <Button variant="primary" size="sm">
-                  Fale conosco
-                </Button>
-              </Link>
-            )}
+            <Link href={ctaHref} className={ctaClass}>Conte seu desafio</Link>
           </div>
 
           {/* Botão menu mobile */}
           <button
             className="lg:hidden flex items-center justify-center w-9 h-9 rounded-lg text-[#012C40] hover:bg-[rgba(0,112,140,0.08)] transition-colors"
             onClick={() => setMenuOpen(!menuOpen)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
             aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
           >
             {menuOpen ? (
@@ -130,14 +119,7 @@ export function Header({ settings }: HeaderProps) {
       </div>
 
       {/* Menu mobile */}
-      <div
-        className={cn(
-          "lg:hidden overflow-hidden transition-all duration-300",
-          menuOpen
-            ? "max-h-96 border-t border-[rgba(0,112,140,0.08)]"
-            : "max-h-0",
-        )}
-      >
+      <div id="mobile-navigation" hidden={!menuOpen} className="lg:hidden border-t border-[#00708C]/10">
         <nav className="container-rc py-4 flex flex-col gap-1">
           {navLinks.map((link) => (
             <NavLink
@@ -150,24 +132,7 @@ export function Header({ settings }: HeaderProps) {
             </NavLink>
           ))}
           <div className="pt-3">
-            {ctaIsExternal ? (
-              <a
-                href={ctaHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setMenuOpen(false)}
-              >
-                <Button variant="primary" size="md" className="w-full">
-                  Fale conosco
-                </Button>
-              </a>
-            ) : (
-              <Link href={ctaHref} onClick={() => setMenuOpen(false)}>
-                <Button variant="primary" size="md" className="w-full">
-                  Fale conosco
-                </Button>
-              </Link>
-            )}
+            <Link href={ctaHref} onClick={() => setMenuOpen(false)} className={`${ctaClass} w-full`}>Conte seu desafio</Link>
           </div>
         </nav>
       </div>

@@ -12,7 +12,7 @@ interface OrganizationJsonLdProps {
 }
 
 export function OrganizationJsonLd({
-  siteTitle = "RC Design",
+  siteTitle = "Rino",
   siteUrl = "https://rcdesign.com.br",
   logoUrl,
   email,
@@ -54,7 +54,7 @@ interface WebSiteJsonLdProps {
 }
 
 export function WebSiteJsonLd({
-  siteTitle = "RC Design",
+  siteTitle = "Rino",
   siteUrl = "https://rcdesign.com.br",
   siteDescription = "Tecnologia que escala com o seu negócio.",
 }: WebSiteJsonLdProps) {

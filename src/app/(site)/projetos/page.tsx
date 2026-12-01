@@ -1,12 +1,14 @@
+import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { sanityFetch } from "@/lib/sanity/fetch";
 import { allProjectsQuery } from "@/lib/sanity/queries";
 import { ProjectsPageClient } from "@/components/sections/ProjectsPageClient";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Projetos",
-  description: "Cases e portfólio da RC Design.",
-};
+  description: "Cases e portfólio da Rino.",
+  path: "/projetos",
+});
 
 interface SanityProject {
   _id: string;
@@ -33,13 +35,8 @@ export default async function ProjetosPage() {
   const projects = await sanityFetch<SanityProject[]>({
     query: allProjectsQuery,
     tags: ["projects"],
+    previewDrafts: true,
   });
-
-  console.log(
-    "PROJETOS:",
-    JSON.stringify(projects?.length),
-    projects?.[0]?.title,
-  );
 
   return (
     <>

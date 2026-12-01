@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { sanityFetch } from "@/lib/sanity/fetch";
@@ -34,6 +35,8 @@ interface SanityPost {
   seo?: {
     metaTitle?: string;
     metaDescription?: string;
+    noIndex?: boolean;
+    ogImage?: { asset?: { url?: string }; alt?: string };
   };
 }
 
@@ -59,10 +62,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!post) return { title: "Post não encontrado" };
 
-  return {
+  return pageMetadata({
     title: post.seo?.metaTitle ?? post.title,
     description: post.seo?.metaDescription ?? post.excerpt,
-  };
+    path: `/blog/${encodeURIComponent(slug)}`,
+    image: post.seo?.ogImage ?? post.coverImage,
+    noIndex: post.seo?.noIndex,
+    type: "article",
+  });
 }
 
 export default async function BlogPostPage({ params }: Props) {

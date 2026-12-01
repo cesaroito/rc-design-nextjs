@@ -1,13 +1,15 @@
+import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { sanityFetch } from "@/lib/sanity/fetch";
 import { siteSettingsQuery } from "@/lib/sanity/queries";
 import { ContactPageClient } from "@/components/sections/ContactPageClient";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Contato",
   description:
-    "Fale com a RC Design. Conte o seu desafio e receba uma proposta personalizada em até 4 horas.",
-};
+    "Fale com a Rino sobre software, dados e automação. Conte o seu desafio para definirmos os próximos passos.",
+  path: "/contato",
+});
 
 interface SiteSettings {
   contact?: {
@@ -41,14 +43,14 @@ export default async function ContatoPage() {
             <br className="hidden md:block" /> algo juntos?
           </h1>
           <p className="text-[rgba(1,44,64,0.65)] text-lg max-w-2xl font-(family-name:--font-dm-sans)">
-            Conte o desafio — respondemos em até 4 horas nos dias úteis com uma
-            proposta personalizada.
+            Conte o contexto da sua operação e o que precisa mudar. Vamos avaliar
+            juntos os próximos passos.
           </p>
         </div>
       </div>
 
       {/* Formulário */}
-      <ContactPageClient settings={settings} />
+      <ContactPageClient settings={settings} showPrivacyNotice />
     </>
   );
 }

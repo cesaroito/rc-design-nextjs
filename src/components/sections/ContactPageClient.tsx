@@ -1,373 +1,125 @@
 "use client";
 
-import { useState } from "react";
-import {
-  ArrowRight,
-  MessageCircle,
-  Mail,
-  MapPin,
-  CheckCircle2,
-  AlertCircle,
-} from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowRight, MessageCircle, Mail, MapPin, CheckCircle2 } from "lucide-react";
+import Link from "next/link";
 import { whatsappUrl } from "@/lib/utils";
 
 interface SiteSettings {
-  contact?: {
-    email?: string;
-    whatsapp?: string;
-    whatsappMessage?: string;
-    city?: string;
-  };
-  social?: {
-    linkedin?: string;
-    github?: string;
-  };
+  contact?: { email?: string; whatsapp?: string; whatsappMessage?: string; city?: string };
+  social?: { linkedin?: string; github?: string };
 }
 
-interface ContactPageClientProps {
-  settings?: SiteSettings | null;
-}
-
-type Step = 1 | 2 | 3;
 type Status = "idle" | "loading" | "success" | "error";
+const emptyForm = { name: "", email: "", company: "", message: "" };
+const inputClass = "w-full px-4 py-3 border border-[#00708C]/30 rounded-xl text-[#012C40] bg-white focus:outline-2 focus:outline-offset-2 focus:outline-[#00708C]";
 
-const projectTypes = [
-  { value: "projeto-personalizado", label: "Projeto personalizado" },
-  { value: "analise-dados", label: "Análise de dados" },
-  { value: "painel-cliente", label: "Painel para clientes" },
-  { value: "game-corporativo", label: "Game corporativo" },
-  { value: "ia-negocios", label: "IA para o negócio" },
-  { value: "produto-pronto", label: "Produto pronto (SaaS)" },
-  { value: "outro", label: "Outro" },
-];
-
-const budgetRanges = [
-  { value: "ate-10k", label: "Até R$ 10.000" },
-  { value: "10k-30k", label: "R$ 10.000 – R$ 30.000" },
-  { value: "30k-100k", label: "R$ 30.000 – R$ 100.000" },
-  { value: "acima-100k", label: "Acima de R$ 100.000" },
-  { value: "nao-definido", label: "Ainda não definido" },
-];
-
-export function ContactPageClient({ settings }: ContactPageClientProps) {
-  const [step, setStep] = useState<Step>(1);
+export function ContactPageClient({ settings, showPrivacyNotice = false }: { settings?: SiteSettings | null; showPrivacyNotice?: boolean }) {
+  const [form, setForm] = useState(emptyForm);
   const [status, setStatus] = useState<Status>("idle");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const submitting = useRef(false);
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const resetFocus = useRef(false);
+  const email = settings?.contact?.email?.trim() || "dev@rcdesign.com.br";
+  const phone = settings?.contact?.whatsapp?.replace(/\D/g, "");
+  const hasWhatsApp = phone && phone !== "5511999999999" && phone.length >= 10 && phone.length <= 15;
 
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    company: "",
-    projectType: "",
-    budget: "",
-    message: "",
-  });
+  useEffect(() => {
+    if (status === "success" || status === "error") feedbackRef.current?.focus();
+    if (status === "idle" && resetFocus.current) {
+      nameRef.current?.focus();
+      resetFocus.current = false;
+    }
+  }, [status]);
 
-  const whatsapp = settings?.contact?.whatsapp;
-  const wpMessage =
-    settings?.contact?.whatsappMessage ??
-    "Olá! Vim pelo site da RC Design e quero conversar sobre um projeto.";
-  const email = settings?.contact?.email;
-  const city = settings?.contact?.city ?? "São Paulo, SP";
-  const wpUrl = whatsapp
-    ? whatsappUrl(whatsapp, wpMessage)
-    : "https://wa.me/5511999999999";
-
-  function update(field: string, value: string) {
-    setForm((prev) => ({ ...prev, [field]: value }));
+  function update(field: keyof typeof emptyForm, value: string) {
+    setForm((previous) => ({ ...previous, [field]: value }));
   }
 
-  function canAdvance() {
-    if (step === 1) return form.projectType !== "";
-    if (step === 2) return form.name !== "" && form.email !== "";
-    return true;
-  }
-
-  async function handleSubmit() {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting.current) return;
+    if (!form.name.trim() || !form.message.trim()) {
+      setError("Preencha seu nome e descreva o desafio.");
+      setStatus("error");
+      return;
+    }
+    submitting.current = true;
     setStatus("loading");
-    setError(null);
-
+    setError("");
     try {
-      const res = await fetch("/api/contact", {
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ name: form.name.trim(), email: form.email.trim(), company: form.company.trim(), message: form.message.trim() }),
       });
-
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.message ?? "Erro ao enviar mensagem");
+      const result = await response.json().catch(() => null);
+      if (!response.ok || result?.success !== true) {
+        throw new Error(typeof result?.message === "string" ? result.message : "Não foi possível confirmar o envio. Tente novamente ou fale conosco por e-mail.");
       }
-
       setStatus("success");
     } catch (err) {
+      setError(err instanceof Error ? err.message : "Não foi possível enviar. Tente novamente ou fale conosco por e-mail.");
       setStatus("error");
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Erro inesperado. Tente novamente.",
-      );
+    } finally {
+      submitting.current = false;
     }
-  }
-
-  // Sucesso
-  if (status === "success") {
-    return (
-      <div className="max-w-2xl mx-auto px-4 md:px-6 py-20 text-center">
-        <div className="w-16 h-16 rounded-2xl bg-[rgba(135,222,179,0.15)] border border-[rgba(135,222,179,0.3)] flex items-center justify-center mx-auto mb-6">
-          <CheckCircle2 className="w-8 h-8 text-[#87DEB3]" />
-        </div>
-        <h2 className="font-(family-name:--font-plus-jakarta) font-semibold text-[#012C40] text-2xl mb-3">
-          Mensagem enviada!
-        </h2>
-        <p className="text-[rgba(1,44,64,0.6)] mb-8 font-(family-name:--font-dm-sans)">
-          Recebemos seu contato, {form.name.split(" ")[0]}. Retornaremos em até
-          4 horas nos dias úteis.
-        </p>
-        <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <a
-            href={wpUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-linear-to-br from-[#00708C] to-[#012C40] text-white text-sm font-semibold rounded-xl hover:scale-105 transition-all font-(family-name:--font-dm-sans)"
-          >
-            <MessageCircle className="w-4 h-4" />
-            Falar pelo WhatsApp
-          </a>
-          <button
-            onClick={() => {
-              setStatus("idle");
-              setStep(1);
-              setForm({
-                name: "",
-                email: "",
-                company: "",
-                projectType: "",
-                budget: "",
-                message: "",
-              });
-            }}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 border-2 border-[rgba(0,112,140,0.2)] text-[#012C40] text-sm font-semibold rounded-xl hover:border-[#00708C] transition-all font-(family-name:--font-dm-sans)"
-          >
-            Enviar outra mensagem
-          </button>
-        </div>
-      </div>
-    );
   }
 
   return (
     <div className="max-w-7xl mx-auto px-4 md:px-6 py-12">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-        {/* Formulário — 2/3 */}
-        <div className="lg:col-span-2">
-          {/* Progress steps */}
-          <div className="flex items-center gap-3 mb-10">
-            {([1, 2, 3] as Step[]).map((s) => (
-              <div key={s} className="flex items-center gap-3">
-                <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold font-(family-name:--font-dm-sans) transition-all ${
-                    step === s
-                      ? "bg-[#012C40] text-white"
-                      : step > s
-                        ? "bg-[#87DEB3] text-[#012C40]"
-                        : "bg-[rgba(0,112,140,0.08)] text-[rgba(1,44,64,0.4)]"
-                  }`}
-                >
-                  {step > s ? "✓" : s}
+        <div className="lg:col-span-2 min-w-0">
+          {status === "success" ? (
+            <div ref={feedbackRef} tabIndex={-1} role="status" className="rounded-2xl bg-[#f8fafb] border border-[#00708C]/15 p-8 focus:outline-2 focus:outline-[#00708C]">
+              <CheckCircle2 className="w-10 h-10 text-[#00708C] mb-4" aria-hidden="true" />
+              <h2 className="text-2xl text-[#012C40] font-semibold mb-4">Recebemos sua mensagem.</h2>
+              <p className="text-[rgba(1,44,64,0.75)] leading-relaxed mb-6">Nossa equipe vai analisar o contexto e entrar em contato para combinar os próximos passos.</p>
+              <button type="button" onClick={() => { resetFocus.current = true; setForm(emptyForm); setError(""); setStatus("idle"); }} className="text-[#00708C] font-semibold underline underline-offset-4 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00708C]">Enviar outra mensagem</button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} aria-busy={status === "loading"}>
+              <h2 className="text-2xl text-[#012C40] font-semibold mb-3">Conte seu desafio</h2>
+              <p className="text-[rgba(1,44,64,0.75)] mb-8">Não precisa ter o escopo fechado. Descreva o contexto e o que gostaria de melhorar. Os campos obrigatórios estão indicados.</p>
+              <fieldset disabled={status === "loading"} className="space-y-6">
+                <legend className="sr-only">Seus dados e o desafio</legend>
+                <div>
+                  <label htmlFor="contact-name" className="block text-[#012C40] font-medium mb-2">Nome (obrigatório)</label>
+                  <input ref={nameRef} id="contact-name" name="name" type="text" autoComplete="name" required maxLength={120} value={form.name} onChange={(event) => update("name", event.target.value)} className={inputClass} />
                 </div>
-                <span
-                  className={`text-xs font-medium font-(family-name:--font-dm-sans) ${step === s ? "text-[#012C40]" : "text-[rgba(1,44,64,0.4)]"}`}
-                >
-                  {s === 1
-                    ? "Tipo de projeto"
-                    : s === 2
-                      ? "Seus dados"
-                      : "Mensagem"}
-                </span>
-                {s < 3 && (
-                  <div className="w-8 h-px bg-[rgba(0,112,140,0.15)]" />
-                )}
-              </div>
-            ))}
-          </div>
-
-          {/* Step 1 — Tipo de projeto */}
-          {step === 1 && (
-            <div>
-              <h2 className="font-(family-name:--font-plus-jakarta) font-semibold text-[#012C40] text-2xl mb-2">
-                O que você precisa?
-              </h2>
-              <p className="text-[rgba(1,44,64,0.6)] mb-8 font-(family-name:--font-dm-sans)">
-                Selecione o tipo de projeto para começarmos.
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
-                {projectTypes.map((type) => (
-                  <button
-                    key={type.value}
-                    onClick={() => update("projectType", type.value)}
-                    className={`text-left px-5 py-4 rounded-xl border-2 transition-all font-(family-name:--font-dm-sans) ${
-                      form.projectType === type.value
-                        ? "border-[#00708C] bg-[rgba(0,112,140,0.06)] text-[#012C40] font-semibold"
-                        : "border-[rgba(0,112,140,0.15)] text-[rgba(1,44,64,0.7)] hover:border-[#00708C]"
-                    }`}
-                  >
-                    <div className="text-sm">{type.label}</div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Step 2 — Seus dados */}
-          {step === 2 && (
-            <div>
-              <h2 className="font-(family-name:--font-plus-jakarta) font-semibold text-[#012C40] text-2xl mb-2">
-                Seus dados
-              </h2>
-              <p className="text-[rgba(1,44,64,0.6)] mb-8 font-(family-name:--font-dm-sans)">
-                Preencha suas informações para prosseguir.
-              </p>
-              {/* Add input fields for name, email, company, budget here */}
-              <div className="space-y-4">
-                <input
-                  type="text"
-                  placeholder="Nome"
-                  value={form.name}
-                  onChange={(e) => update("name", e.target.value)}
-                  className="w-full px-4 py-3 border border-[rgba(0,112,140,0.15)] rounded-xl focus:border-[#00708C] focus:outline-none"
-                />
-                <input
-                  type="email"
-                  placeholder="E-mail"
-                  value={form.email}
-                  onChange={(e) => update("email", e.target.value)}
-                  className="w-full px-4 py-3 border border-[rgba(0,112,140,0.15)] rounded-xl focus:border-[#00708C] focus:outline-none"
-                />
-                <input
-                  type="text"
-                  placeholder="Empresa (opcional)"
-                  value={form.company}
-                  onChange={(e) => update("company", e.target.value)}
-                  className="w-full px-4 py-3 border border-[rgba(0,112,140,0.15)] rounded-xl focus:border-[#00708C] focus:outline-none"
-                />
-                <select
-                  value={form.budget}
-                  onChange={(e) => update("budget", e.target.value)}
-                  className="w-full px-4 py-3 border border-[rgba(0,112,140,0.15)] rounded-xl focus:border-[#00708C] focus:outline-none"
-                >
-                  <option value="">Selecione o orçamento</option>
-                  {budgetRanges.map((range) => (
-                    <option key={range.value} value={range.value}>
-                      {range.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          )}
-
-          {/* Step 3 — Mensagem */}
-          {step === 3 && (
-            <div>
-              <h2 className="font-(family-name:--font-plus-jakarta) font-semibold text-[#012C40] text-2xl mb-2">
-                Mensagem
-              </h2>
-              <p className="text-[rgba(1,44,64,0.6)] mb-8 font-(family-name:--font-dm-sans)">
-                Conte-nos mais sobre seu projeto.
-              </p>
-              <textarea
-                placeholder="Descreva seu projeto..."
-                value={form.message}
-                onChange={(e) => update("message", e.target.value)}
-                rows={5}
-                className="w-full px-4 py-3 border border-[rgba(0,112,140,0.15)] rounded-xl focus:border-[#00708C] focus:outline-none resize-none"
-              />
-            </div>
-          )}
-
-          {/* Navigation buttons */}
-          <div className="flex justify-between mt-8">
-            {step > 1 && (
-              <Button
-                onClick={() => setStep((prev) => (prev - 1) as Step)}
-                variant="secondary"
-                className="px-6 py-3"
-              >
-                Voltar
-              </Button>
-            )}
-            {step < 3 ? (
-              <Button
-                onClick={() => setStep((prev) => (prev + 1) as Step)}
-                disabled={!canAdvance()}
-                className="px-6 py-3 ml-auto"
-              >
-                Próximo
-                <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-            ) : (
-              <Button
-                onClick={handleSubmit}
-                disabled={status === "loading" || !canAdvance()}
-                className="px-6 py-3 ml-auto"
-              >
-                {status === "loading" ? "Enviando..." : "Enviar mensagem"}
-              </Button>
-            )}
-          </div>
-
-          {status === "error" && (
-            <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-xl">
-              <div className="flex items-center gap-2">
-                <AlertCircle className="w-5 h-5 text-red-500" />
-                <span className="text-red-700 font-(family-name:--font-dm-sans)">
-                  {error}
-                </span>
-              </div>
-            </div>
+                <div>
+                  <label htmlFor="contact-email" className="block text-[#012C40] font-medium mb-2">E-mail (obrigatório)</label>
+                  <input id="contact-email" name="email" type="email" autoComplete="email" required maxLength={254} value={form.email} onChange={(event) => update("email", event.target.value)} className={inputClass} />
+                </div>
+                <div>
+                  <label htmlFor="contact-company" className="block text-[#012C40] font-medium mb-2">Empresa (opcional)</label>
+                  <input id="contact-company" name="company" type="text" autoComplete="organization" maxLength={160} value={form.company} onChange={(event) => update("company", event.target.value)} className={inputClass} />
+                </div>
+                <div>
+                  <label htmlFor="contact-message" className="block text-[#012C40] font-medium mb-2">Qual desafio você quer resolver? (obrigatório)</label>
+                  <p id="contact-message-hint" className="text-sm text-[rgba(1,44,64,0.75)] mb-2">Conte como funciona hoje e o que precisa mudar. Até 5.000 caracteres.</p>
+                  <textarea id="contact-message" name="message" aria-describedby="contact-message-hint" required maxLength={5000} rows={6} value={form.message} onChange={(event) => update("message", event.target.value)} className={`${inputClass} resize-y`} />
+                </div>
+                {showPrivacyNotice && <p className="text-sm leading-relaxed text-[#012C40]">
+                  Usamos os dados informados para responder à sua solicitação, entender sua demanda e preparar uma proposta quando solicitada. Seu contato não será incluído em campanhas comerciais. Consulte a <Link href="/privacidade" className="text-[#00708C] underline underline-offset-4">Política de Privacidade</Link>.
+                </p>}
+                <button type="submit" className="inline-flex items-center justify-center gap-2 px-6 py-4 bg-[#012C40] text-white font-semibold rounded-xl hover:bg-[#00708C] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00708C] disabled:opacity-60">
+                  {status === "loading" ? "Enviando…" : "Enviar mensagem"}<ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </fieldset>
+              {status === "loading" && <p role="status" className="mt-4 text-[#00708C]">Aguarde a confirmação do envio.</p>}
+              {status === "error" && <div ref={feedbackRef} role="alert" tabIndex={-1} className="mt-6 p-4 rounded-xl border border-red-300 bg-red-50 text-red-800 focus:outline-2 focus:outline-red-800">{error}</div>}
+            </form>
           )}
         </div>
-
-        {/* Contact info — 1/3 */}
-        <div className="lg:col-span-1">
-          <h3 className="font-(family-name:--font-plus-jakarta) font-semibold text-[#012C40] text-xl mb-6">
-            Entre em contato
-          </h3>
-          <div className="space-y-4">
-            {whatsapp && (
-              <a
-                href={wpUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-3 p-4 bg-[rgba(0,112,140,0.06)] rounded-xl hover:bg-[rgba(0,112,140,0.1)] transition-all"
-              >
-                <MessageCircle className="w-5 h-5 text-[#00708C]" />
-                <span className="text-[#012C40] font-(family-name:--font-dm-sans)">
-                  WhatsApp
-                </span>
-              </a>
-            )}
-            {email && (
-              <a
-                href={`mailto:${email}`}
-                className="flex items-center gap-3 p-4 bg-[rgba(0,112,140,0.06)] rounded-xl hover:bg-[rgba(0,112,140,0.1)] transition-all"
-              >
-                <Mail className="w-5 h-5 text-[#00708C]" />
-                <span className="text-[#012C40] font-(family-name:--font-dm-sans)">
-                  E-mail
-                </span>
-              </a>
-            )}
-            <div className="flex items-center gap-3 p-4">
-              <MapPin className="w-5 h-5 text-[#00708C]" />
-              <span className="text-[#012C40] font-(family-name:--font-dm-sans)">
-                {city}
-              </span>
-            </div>
-          </div>
-        </div>
+        <aside className="min-w-0" aria-labelledby="contact-alternatives">
+          <h2 id="contact-alternatives" className="text-xl text-[#012C40] font-semibold mb-6">Outras formas de conversar</h2>
+          <a href={`mailto:${email}`} className="flex items-center gap-3 p-4 rounded-xl bg-[#f8fafb] text-[#00708C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00708C]"><Mail className="w-5 h-5 shrink-0" aria-hidden="true" /><span className="break-all">{email}</span></a>
+          {hasWhatsApp && <a href={whatsappUrl(phone, settings?.contact?.whatsappMessage || "Olá! Vim pelo site da Rino e quero conversar sobre um projeto.")} target="_blank" rel="noopener noreferrer" className="mt-4 flex items-center gap-3 p-4 rounded-xl bg-[#f8fafb] text-[#00708C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00708C]"><MessageCircle className="w-5 h-5" aria-hidden="true" />WhatsApp</a>}
+          {settings?.contact?.city && <p className="mt-6 flex items-center gap-3 text-[#012C40]"><MapPin className="w-5 h-5 shrink-0" aria-hidden="true" />{settings.contact.city}</p>}
+        </aside>
       </div>
     </div>
   );

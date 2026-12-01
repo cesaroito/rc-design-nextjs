@@ -29,7 +29,7 @@ export default defineConfig({
             S.divider(),
             S.documentTypeListItem("project").title("Projetos / Cases"),
             S.documentTypeListItem("service").title("Serviços"),
-            S.documentTypeListItem("product").title("Produtos SaaS"),
+            S.documentTypeListItem("product").title("Produtos"),
             S.divider(),
             S.documentTypeListItem("post").title("Posts do Blog"),
             S.divider(),

@@ -1,13 +1,15 @@
+import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { sanityFetch } from "@/lib/sanity/fetch";
 import { allServicesQuery } from "@/lib/sanity/queries";
-import { ServicesPageClient } from "@/components/sections/ServicesPageClient";
+import { ServicesPageContent } from "@/components/sections/ServicesPageContent";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Serviços",
   description:
-    "Projetos personalizados, análise de dados, painéis, games corporativos e IA aplicada. Soluções que se adaptam ao seu negócio.",
-};
+    "Software sob medida, dados e painéis, automação e IA aplicada. Conheça as frentes de trabalho da Rino e conte seu desafio.",
+  path: "/servicos",
+});
 
 interface SanityService {
   _id: string;
@@ -42,18 +44,18 @@ export default async function ServicosPage() {
             O que fazemos
           </div>
           <h1 className="font-(family-name:--font-plus-jakarta) font-semibold text-[#012C40] text-3xl md:text-5xl leading-tight mb-4">
-            Soluções que se adaptam
-            <br className="hidden md:block" /> ao seu negócio
+            Software, dados e automação
+            <br className="hidden md:block" /> para sua operação
           </h1>
           <p className="text-[rgba(1,44,64,0.65)] text-lg max-w-2xl font-(family-name:--font-dm-sans)">
-            Da análise de dados à construção de games corporativos — cada
-            serviço é desenhado para escalar junto com você.
+            Três frentes de trabalho para organizar processos, conectar informações
+            e construir uma primeira entrega com escopo definido.
           </p>
         </div>
       </div>
 
-      {/* Conteúdo interativo */}
-      <ServicesPageClient services={services ?? []} />
+      {/* Ofertas e detalhes publicados no Sanity */}
+      <ServicesPageContent services={services ?? []} />
     </>
   );
 }

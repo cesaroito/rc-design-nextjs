@@ -1,10 +1,18 @@
+import { commercialDescription, pageMetadata } from "@/lib/page-metadata";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { ServicesSection } from "@/components/sections/ServicesSection";
-import { FeaturedProjects } from "@/components/sections/FeaturedProjects";
+import { HowWeStartSection } from "@/components/sections/HowWeStartSection";
 import { ProductsSection } from "@/components/sections/ProductsSection";
 import { CTASection } from "@/components/sections/CTASection";
 import { sanityFetch } from "@/lib/sanity/fetch";
-import { featuredProjectsQuery, allProductsQuery } from "@/lib/sanity/queries";
+import { projectBySlugQuery, siteSettingsQuery } from "@/lib/sanity/queries";
+import { getCatalog } from "@/lib/catalog/fetch";
+
+export const metadata = pageMetadata({
+  title: "Software sob medida, dados e automação para empresas",
+  description: commercialDescription,
+  path: "/",
+});
 
 interface SanityProject {
   _id: string;
@@ -20,37 +28,28 @@ interface SanityProject {
   };
 }
 
-interface SanityProduct {
-  _id: string;
-  title: string;
-  slug: { current: string };
-  tagline: string;
-  status: "ready" | "dev" | "beta";
-  targetAudience?: string[];
-  features?: { title: string; description: string }[];
-  liveUrl?: string;
-  demoUrl?: string;
-}
-
 export default async function HomePage() {
-  const [projects, products] = await Promise.all([
-    sanityFetch<SanityProject[]>({
-      query: featuredProjectsQuery,
+  const [project, products, settings] = await Promise.all([
+    sanityFetch<SanityProject | null>({
+      query: projectBySlugQuery,
+      params: { slug: "deolhoemvoce" },
       tags: ["projects"],
+      previewDrafts: true,
     }),
-    sanityFetch<SanityProduct[]>({
-      query: allProductsQuery,
-      tags: ["products"],
+    getCatalog(),
+    sanityFetch<{ contact?: { email?: string; whatsapp?: string; whatsappMessage?: string } } | null>({
+      query: siteSettingsQuery,
+      tags: ["settings"],
     }),
   ]);
 
   return (
     <>
-      <HeroSection />
+      <HeroSection project={project ?? undefined} />
       <ServicesSection />
-      <FeaturedProjects projects={projects} />
+      <HowWeStartSection />
       <ProductsSection products={products} />
-      <CTASection />
+      <CTASection contact={settings?.contact} />
     </>
   );
 }

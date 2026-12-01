@@ -1,13 +1,15 @@
+import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { sanityFetch } from "@/lib/sanity/fetch";
 import { activeTeamQuery } from "@/lib/sanity/queries";
 import { AboutPageClient } from "@/components/sections/AboutPageClient";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Sobre",
   description:
-    "Conheça a RC Design — tecnologia que resolve problemas reais para empresas e cidades. Nossa missão, valores e equipe.",
-};
+    "Conheça a Rino: software sob medida, dados e automação. Veja como trabalhamos, nossos projetos e a equipe.",
+  path: "/sobre",
+});
 
 interface SanityTeamMember {
   _id: string;
@@ -38,12 +40,12 @@ export default async function SobrePage() {
             Quem somos
           </div>
           <h1 className="font-(family-name:--font-plus-jakarta) font-semibold text-[#012C40] text-3xl md:text-5xl leading-tight mb-4">
-            Tecnologia que escala
-            <br className="hidden md:block" /> com o seu negócio
+            Software, dados e automação
+            <br className="hidden md:block" /> com contexto e propósito
           </h1>
           <p className="text-[rgba(1,44,64,0.65)] text-lg max-w-2xl font-(family-name:--font-dm-sans)">
-            Somos uma startup brasileira de tecnologia focada em entregar
-            soluções que fazem sentido — para empresas, prefeituras e pessoas.
+            A Rino conecta desenvolvimento de software, dados e automação
+            aos processos de quem usa a solução no dia a dia.
           </p>
         </div>
       </div>

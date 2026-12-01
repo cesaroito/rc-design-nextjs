@@ -2,20 +2,10 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 
-interface Product {
-  _id: string;
-  title: string;
-  slug: { current: string };
-  tagline: string;
-  status: "ready" | "dev" | "beta";
-  targetAudience?: string[];
-  features?: { title: string; description: string }[];
-  liveUrl?: string;
-  demoUrl?: string;
-}
+import { productAnchor, productLinkProps, type CatalogProduct } from "@/lib/catalog/products";
 
 interface ProductsSectionProps {
-  products: Product[];
+  products: CatalogProduct[];
 }
 
 const statusConfig = {
@@ -31,59 +21,22 @@ const audienceLabels: Record<string, string> = {
   startups: "Startups",
 };
 
-// Placeholders enquanto o Sanity não tem conteúdo
-const placeholders: Omit<Product, "_id">[] = [
-  {
-    title: "CuidoDeVocê",
-    slug: { current: "cuidodevoce" },
-    tagline:
-      "Plataforma de serviços via WhatsApp para cidadãos e prefeituras. Implantação rápida, sem app.",
-    status: "ready",
-    targetAudience: ["governo", "empresas"],
-    features: [
-      { title: "Sem instalação", description: "Funciona 100% via WhatsApp" },
-      {
-        title: "Implantação rápida",
-        description: "Configurado em dias, não meses",
-      },
-      {
-        title: "Multi-serviços",
-        description: "Vários serviços em um canal só",
-      },
-    ],
-    liveUrl: "https://cuidodevoce.ai.br",
-  },
-  {
-    title: "ArcadePulse",
-    slug: { current: "arcadepulse" },
-    tagline:
-      "Hub de games white-label para empresas e eventos. Engajamento imediato para qualquer público.",
-    status: "ready",
-    targetAudience: ["empresas", "eventos"],
-    features: [
-      { title: "White-label", description: "Sua marca em todos os jogos" },
-      { title: "Multi-empresa", description: "Um hub para várias empresas" },
-      { title: "Pronto para usar", description: "Zero configuração técnica" },
-    ],
-    liveUrl: "https://arcadepulse.com.br",
-  },
-];
-
 function ProductCard({
   product,
 }: {
-  product: Omit<Product, "_id"> & { _id?: string };
+  product: CatalogProduct;
 }) {
-  const status = statusConfig[product.status] ?? statusConfig.dev;
+  const status = product.status ? statusConfig[product.status] : undefined;
 
   return (
     <div className="group relative bg-white border border-[rgba(0,112,140,0.12)] rounded-2xl p-8 hover:border-[#00708C] hover:shadow-2xl transition-all duration-300 flex flex-col">
       {/* Header */}
       <div className="flex items-start justify-between gap-4 mb-6">
         <div>
-          <Badge variant={status.variant} className="mb-3">
+          {product.availability && <p className="text-sm text-[#00708C] mb-3">{product.availability}</p>}
+          {!product.availability && status && <Badge variant={status.variant} className="mb-3">
             {status.label}
-          </Badge>
+          </Badge>}
           <h3 className="font-(family-name:--font-plus-jakarta) font-semibold text-[#012C40] text-2xl">
             {product.title}
           </h3>
@@ -128,21 +81,29 @@ function ProductCard({
       )}
 
       {/* CTAs */}
-      <div className="flex flex-col sm:flex-row gap-3 mt-auto">
+      <div className="flex flex-wrap gap-3 mt-auto">
         {product.liveUrl ? (
           <a
-            href={product.liveUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex-1 flex items-center justify-center gap-2 py-3 px-5 bg-linear-to-br from-[#00708C] to-[#012C40] text-white text-sm font-semibold rounded-xl hover:scale-105 hover:shadow-xl transition-all font-(family-name:--font-dm-sans)"
+            {...productLinkProps(product.liveUrl)}
+            className="flex-1 min-w-32 flex items-center justify-center gap-2 py-3 px-5 bg-linear-to-br from-[#00708C] to-[#012C40] text-white text-sm font-semibold rounded-xl hover:scale-105 hover:shadow-xl transition-all font-(family-name:--font-dm-sans)"
           >
-            Acessar produto
+            {product.liveLinkLabel || "Acessar produto"}
             <ArrowRight className="w-4 h-4" />
           </a>
         ) : null}
+        {product.appStoreUrl ? (
+          <a href={product.appStoreUrl} target="_blank" rel="noopener noreferrer" className="flex-1 min-w-32 flex items-center justify-center gap-2 py-3 px-5 bg-[#012C40] text-white text-sm font-semibold rounded-xl hover:bg-[#00708C] transition-colors">
+            App Store <ArrowRight className="w-4 h-4" />
+          </a>
+        ) : null}
+        {product.googlePlayUrl ? (
+          <a href={product.googlePlayUrl} target="_blank" rel="noopener noreferrer" className="flex-1 min-w-32 flex items-center justify-center gap-2 py-3 px-5 bg-[#012C40] text-white text-sm font-semibold rounded-xl hover:bg-[#00708C] transition-colors">
+            Google Play <ArrowRight className="w-4 h-4" />
+          </a>
+        ) : null}
         <Link
-          href={`/produtos`}
-          className="flex-1 flex items-center justify-center gap-2 py-3 px-5 border-2 border-[rgba(0,112,140,0.2)] text-[#012C40] text-sm font-semibold rounded-xl hover:border-[#00708C] hover:bg-[#f8fafb] transition-all font-(family-name:--font-dm-sans)"
+          href={`/produtos#${productAnchor(product.slug.current)}`}
+          className="flex-1 min-w-32 flex items-center justify-center gap-2 py-3 px-5 border-2 border-[rgba(0,112,140,0.2)] text-[#012C40] text-sm font-semibold rounded-xl hover:border-[#00708C] hover:bg-[#f8fafb] transition-all font-(family-name:--font-dm-sans)"
         >
           Ver detalhes
         </Link>
@@ -152,7 +113,6 @@ function ProductCard({
 }
 
 export function ProductsSection({ products }: ProductsSectionProps) {
-  const items = products && products.length > 0 ? products : placeholders;
 
   return (
     <section className="px-4 md:px-6 py-16 md:py-20 border-b border-[rgba(0,112,140,0.08)] bg-white">
@@ -160,22 +120,25 @@ export function ProductsSection({ products }: ProductsSectionProps) {
         {/* Header */}
         <div className="text-center mb-12">
           <div className="text-xs font-semibold text-[#00708C] uppercase tracking-widest mb-3 font-(family-name:--font-dm-sans)">
-            Produtos prontos para usar
+            Produtos da Rino
           </div>
           <h2 className="font-(family-name:--font-plus-jakarta) font-semibold text-[#012C40] text-3xl md:text-4xl mb-4">
-            Implante hoje, escale amanhã
+            Tecnologia para diferentes desafios
           </h2>
           <p className="text-[rgba(1,44,64,0.6)] max-w-xl mx-auto font-(family-name:--font-dm-sans)">
-            Dois produtos prontos para empresas e cidades. Sem meses de
-            desenvolvimento — em dias você já está operando.
+            Conheça os produtos da Rino e veja o que cada um faz, para quem foi criado e como acessá-lo.
           </p>
         </div>
 
+        <div className="mb-8">
+          <h3 className="text-xl font-semibold text-[#012C40] mb-3">Já existe uma solução para o que você procura?</h3>
+          <Link href="/produtos" className="inline-flex text-[#00708C] font-semibold underline underline-offset-4 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00708C]">Explorar produtos</Link>
+        </div>
         {/* Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {items.map((product, i) => (
+          {products.map((product) => (
             <ProductCard
-              key={String("_id" in product ? product._id : product.title + i)}
+              key={product._id}
               product={product}
             />
           ))}
