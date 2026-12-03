@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import ts from 'typescript';
+const api={};
+vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/lib/blog.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:api,Intl});
+const block=text=>({_type:'block',children:[{_type:'span',text}]});
+test('reading time rounds up at 200 words and counts each locale independently',()=>{assert.equal(api.readingMinutes([block('word '.repeat(200))]),1);assert.equal(api.readingMinutes([block('palavra '.repeat(201))]),2);assert.equal(api.readingMinutes([block('word '.repeat(401))]),3);assert.equal(api.readingLabel(3,'en'),'3 min read');assert.equal(api.readingLabel(3,'pt'),'3 min de leitura');});
+test('empty content and asset metadata do not produce fictitious reading time',()=>{assert.equal(api.readingMinutes(),0);assert.equal(api.readingMinutes([null,{_type:'image',alt:'hidden '.repeat(500),asset:{url:'https://example.com/asset'}},{_type:'unknown',text:'ignored '.repeat(500)}]),0);});
+test('visible captions, code, callouts and Unicode words are included',()=>{assert.equal(api.readingMinutes([block('ação '.repeat(198)),{_type:'callout',text:'Review'},{_type:'image',caption:'Example'},{_type:'codeBlock',code:'return'}]),2);});
+test('dates use São Paulo regardless of viewer timezone and format in the selected language',()=>{assert.equal(api.blogDate('2026-12-03T00:00:00-03:00','pt'),'3 de dezembro de 2026');assert.equal(api.blogDate('2026-12-03T00:00:00-03:00','en'),'December 3, 2026');});

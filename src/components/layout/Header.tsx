@@ -35,7 +35,7 @@ const allNavLinks = [
     { href: "/blog", label: "Blog" },
 ];
 export function Header({ settings, locale = "pt" }: HeaderProps & LocaleProps) {
-    const navLinks = allNavLinks.filter(link => locale !== "en" || link.href !== "/blog");
+    const navLinks = allNavLinks;
     const [menuOpen, setMenuOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const siteTitle = settings?.siteTitle ?? "Rino";

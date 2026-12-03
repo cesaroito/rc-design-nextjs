@@ -139,7 +139,7 @@ export function Footer({ settings, products = [], locale = "pt" }: FooterProps &
               Empresa
             </h3>
             <ul className="flex flex-col gap-2.5">
-              {links.empresa.filter(link => locale !== "en" || link.href !== "/blog").map((link) => (<li key={link.label}>
+              {links.empresa.map((link) => (<li key={link.label}>
                   <Link href={link.href} className="text-sm text-white/70 hover:text-white transition-colors font-(family-name:--font-dm-sans)">
                     {link.label}
                   </Link>

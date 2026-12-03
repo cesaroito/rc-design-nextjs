@@ -1,10 +1,15 @@
 "use client";
+import { localizeView } from "@/lib/i18n/view";
+import { translate } from "@/lib/i18n/translate";
+import type { LocaleProps } from "@/lib/i18n/routes";
+import { readingMinutes, readingLabel, blogDate } from "@/lib/blog";
+
 
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Clock, User } from "lucide-react";
-import { formatDate } from "@/lib/utils";
+
 
 interface Author {
   name: string;
@@ -17,6 +22,7 @@ interface Post {
   title: string;
   slug: { current: string };
   publishedAt?: string;
+  body?: unknown[];
   excerpt: string;
   categories?: string[];
   coverImage?: { asset: { url: string }; alt?: string };
@@ -39,11 +45,12 @@ const categoryLabels: Record<string, string> = {
 function PostCard({
   post,
   featured = false,
+  locale = "pt",
 }: {
   post: Post;
   featured?: boolean;
-}) {
-  return (
+} & LocaleProps) {
+  return localizeView((
     <Link
       href={`/blog/${post.slug.current}`}
       className={`group relative bg-(--surface) border border-(--line) rounded-2xl overflow-hidden hover:border-[#00708C] hover:shadow-2xl transition-all duration-300 flex flex-col ${featured ? "lg:flex-row" : ""}`}
@@ -97,7 +104,7 @@ function PostCard({
         className={`p-6 flex flex-col flex-1 ${featured ? "lg:p-8 lg:justify-center" : ""}`}
       >
         {/* Meta */}
-        <div className="flex items-center gap-3 text-xs text-[color:var(--ink-50)] mb-3 font-(family-name:--font-dm-sans)">
+        <div className="flex flex-wrap items-center gap-3 text-xs text-[color:var(--ink-50)] mb-3 font-(family-name:--font-dm-sans)">
           {post.author && (
             <span className="flex items-center gap-1">
               <User className="w-3 h-3" />
@@ -109,11 +116,13 @@ function PostCard({
               <span>·</span>
               <span className="flex items-center gap-1">
                 <Clock className="w-3 h-3" />
-                {formatDate(post.publishedAt)}
+                {blogDate(post.publishedAt, locale)}
               </span>
             </>
           )}
         </div>
+
+        {readingMinutes(post.body) > 0 && <p className="text-xs text-[color:var(--ink-60)] mb-3" title={locale === "en" ? "Estimated reading time" : "Tempo estimado de leitura"}>{readingLabel(readingMinutes(post.body), locale)}</p>}
 
         {/* Título */}
         <h2
@@ -134,10 +143,10 @@ function PostCard({
         </div>
       </div>
     </Link>
-  );
+  ), locale);
 }
 
-export function BlogPageClient({ posts }: BlogPageClientProps) {
+export function BlogPageClient({ posts, locale = "pt" }: BlogPageClientProps & LocaleProps) {
   const allCategories = Array.from(
     new Set(posts.flatMap((p) => p.categories ?? [])),
   );
@@ -153,7 +162,7 @@ export function BlogPageClient({ posts }: BlogPageClientProps) {
   const featured = filtered[0];
   const rest = filtered.slice(1);
 
-  return (
+  return localizeView((
     <div className="max-w-7xl mx-auto px-4 md:px-6 py-12">
       {/* Filtros */}
       {allCategories.length > 0 && (
@@ -195,7 +204,7 @@ export function BlogPageClient({ posts }: BlogPageClientProps) {
       <div className="text-xs text-[color:var(--ink-40)] mb-8 font-(family-name:--font-dm-sans)">
         {filtered.length} {filtered.length === 1 ? "artigo" : "artigos"}
         {activeCategory
-          ? ` em "${categoryLabels[activeCategory] ?? activeCategory}"`
+          ? ` em "${translate(categoryLabels[activeCategory] ?? activeCategory, locale)}"`
           : ""}
       </div>
 
@@ -218,7 +227,7 @@ export function BlogPageClient({ posts }: BlogPageClientProps) {
       {/* Post em destaque */}
       {featured && (
         <div className="mb-10">
-          <PostCard post={featured} featured />
+          <PostCard post={featured} locale={locale} featured />
         </div>
       )}
 
@@ -226,7 +235,7 @@ export function BlogPageClient({ posts }: BlogPageClientProps) {
       {rest.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {rest.map((post) => (
-            <PostCard key={post._id} post={post} />
+            <PostCard key={post._id} post={post} locale={locale} />
           ))}
         </div>
       )}
@@ -246,5 +255,5 @@ export function BlogPageClient({ posts }: BlogPageClientProps) {
         </div>
       )}
     </div>
-  );
+  ), locale);
 }

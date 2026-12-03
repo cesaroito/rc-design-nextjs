@@ -2,7 +2,7 @@
 const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
 
-const languageRoutes = {"/":"/en", "/servicos":"/en/services", "/produtos":"/en/products", "/projetos":"/en/work", "/sobre":"/en/about", "/contato":"/en/contact", "/privacidade":"/en/privacy", "/termos":"/en/terms"};
+const languageRoutes = {"/":"/en", "/blog":"/en/blog", "/servicos":"/en/services", "/produtos":"/en/products", "/projetos":"/en/work", "/sobre":"/en/about", "/contato":"/en/contact", "/privacidade":"/en/privacy", "/termos":"/en/terms"};
 for (const slug of ["arcadepulse","cuidodevoce","deolhoemvoce","block-surge","moon-tracking"]) languageRoutes["/projetos/"+slug]="/en/work/"+slug;
 
 module.exports = {
@@ -18,7 +18,7 @@ module.exports = {
   generateIndexSitemap: false,
   changefreq: "weekly",
   priority: 0.7,
-  exclude: ["/studio", "/studio/*", "/api/*"],
+  exclude: ["/studio", "/studio/*", "/api/*", "/blog/*", "/en/blog/*", "/blog-sitemap.xml"],
   additionalPaths: async (config) => [
     ...await Promise.all(Object.values(languageRoutes).map(path => config.transform(config,path))),
     await config.transform(config, "/"),
@@ -34,6 +34,7 @@ module.exports = {
     await config.transform(config, "/termos"),
   ],
   robotsTxtOptions: {
+    additionalSitemaps: ["https://rcdesign.com.br/blog-sitemap.xml"],
     policies: [
       {
         userAgent: "*",

@@ -1,10 +1,14 @@
 "use client";
+import { localizeView } from "@/lib/i18n/view";
+import type { LocaleProps } from "@/lib/i18n/routes";
+import { readingMinutes, readingLabel, blogDate } from "@/lib/blog";
+
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Calendar } from "lucide-react";
+import { ArrowLeft, Calendar, Clock } from "lucide-react";
 import { PortableText, type PortableTextBlock } from "@portabletext/react";
-import { formatDate } from "@/lib/utils";
+
 
 interface Author {
   name: string;
@@ -195,8 +199,8 @@ const portableTextComponents = {
   },
 };
 
-export function BlogPostClient({ post }: BlogPostClientProps) {
-  return (
+export function BlogPostClient({ post, locale = "pt" }: BlogPostClientProps & LocaleProps) {
+  return localizeView((
     <div>
       {/* Hero */}
       <div className="px-4 md:px-6 py-12 md:py-16 border-b border-(--line) bg-(--surface)">
@@ -265,10 +269,11 @@ export function BlogPostClient({ post }: BlogPostClientProps) {
                 </div>
               </div>
             )}
+            {readingMinutes(post.body) > 0 && <span className="flex items-center gap-2 text-sm text-[color:var(--ink-60)]" title={locale === "en" ? "Estimated reading time" : "Tempo estimado de leitura"}><Clock className="w-4 h-4" aria-hidden="true" />{readingLabel(readingMinutes(post.body), locale)}</span>}
             {post.publishedAt && (
               <div className="flex items-center gap-2 text-sm text-[color:var(--ink-50)] font-(family-name:--font-dm-sans)">
                 <Calendar className="w-4 h-4" />
-                {formatDate(post.publishedAt)}
+                {blogDate(post.publishedAt, locale)}
               </div>
             )}
           </div>
@@ -355,5 +360,5 @@ export function BlogPostClient({ post }: BlogPostClientProps) {
         </div>
       </div>
     </div>
-  );
+  ), locale);
 }

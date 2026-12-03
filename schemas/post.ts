@@ -7,6 +7,7 @@ export const post = defineType({
   groups: [
     { name: 'content', title: 'Conteúdo', default: true },
     { name: 'meta', title: 'SEO & Meta' },
+    { name: 'english', title: 'English' },
   ],
   fields: [
     defineField({
@@ -111,6 +112,50 @@ export const post = defineType({
         },
       ],
       validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'en', title: 'English version', type: 'object', group: 'english',
+      description: 'Shares the publication status and URL identifier with the Portuguese article. Enable only after reviewing the translation.',
+      validation: Rule => Rule.custom(value => !value?.enabled || (value.title && value.excerpt && Array.isArray(value.body) && value.body.length > 0) ? true : 'Add the English title, summary and body before enabling this version.'),
+      fields: [
+        defineField({ name: 'enabled', title: 'English version ready', type: 'boolean', initialValue: false }),
+        defineField({ name: 'title', title: 'Title', type: 'string', validation: Rule => Rule.max(100) }),
+        defineField({ name: 'excerpt', title: 'Summary', type: 'text', validation: Rule => Rule.max(200) }),
+        defineField({ name: 'coverImage', title: 'Cover image', type: 'image', options: { hotspot: true }, fields: [defineField({name: 'alt', title: 'Alternative text', type: 'string'})] }),
+        defineField({ name: 'body', title: 'English content', type: 'array', of: [
+        { type: 'block' },
+        {
+          type: 'image',
+          options: { hotspot: true },
+          fields: [
+            defineField({ name: 'alt', type: 'string', title: 'Alt text' }),
+            defineField({ name: 'caption', type: 'string', title: 'Legenda' }),
+          ],
+        },
+        {
+          type: 'object',
+          name: 'callout',
+          title: 'Callout / destaque',
+          fields: [
+            defineField({ name: 'type', title: 'Tipo', type: 'string', options: { list: ['info', 'warning', 'tip', 'success'], layout: 'radio' }, initialValue: 'info' }),
+            defineField({ name: 'text', title: 'Texto', type: 'text', validation: (Rule) => Rule.required() }),
+          ],
+          preview: { select: { title: 'text', subtitle: 'type' } },
+        },
+        {
+          type: 'object',
+          name: 'codeBlock',
+          title: 'Bloco de código',
+          fields: [
+            defineField({ name: 'language', title: 'Linguagem', type: 'string', options: { list: ['typescript', 'javascript', 'python', 'bash', 'json', 'sql', 'html', 'css'] } }),
+            defineField({ name: 'filename', title: 'Nome do arquivo', type: 'string' }),
+            defineField({ name: 'code', title: 'Código', type: 'text', validation: (Rule) => Rule.required() }),
+          ],
+          preview: { select: { title: 'filename', subtitle: 'language' } },
+        },
+      ] }),
+        defineField({ name: 'seo', title: 'English SEO', type: 'seoFields' }),
+      ],
     }),
     defineField({
       name: 'relatedPosts',

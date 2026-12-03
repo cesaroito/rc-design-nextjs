@@ -94,32 +94,29 @@ export const allProductsQuery = groq`
 `;
 
 // ── Blog Posts ────────────────────────────────────────────
-export const allPostsQuery = groq`
-  *[_type == "post"] | order(publishedAt desc){
-    _id, title, slug, publishedAt, excerpt, categories,
-    coverImage { ${img} },
-    author->{ name, role, photo { ${img} } }
-  }
-`;
-
-export const postBySlugQuery = groq`
-  *[_type == "post" && slug.current == $slug][0]{
-    _id, title, slug, publishedAt, excerpt, categories,
-    coverImage { ${img} },
+const postFields = groq`
+    _id, slug, publishedAt, categories,
+    "englishAvailable": en.enabled == true && defined(en.title) && defined(en.excerpt) && count(en.body) > 0,
+    "title": select($locale == "en" => en.title, title),
+    "excerpt": select($locale == "en" => en.excerpt, excerpt),
+    "coverImage": select($locale == "en" => coalesce(en.coverImage, coverImage), coverImage) { ${img} },
     author->{ name, role, bio, photo { ${img} }, linkedIn },
-    body[]{
-      ...,
-      _type == "image" => { ${img} }
-    },
-    relatedPosts[]->{ _id, title, slug, excerpt, coverImage { ${img} } },
-    ${seo}
-  }
+    "body": select($locale == "en" => en.body, body)[]{ ..., _type == "image" => { ${img} } },
+    "seo": select($locale == "en" => en.seo, seo) { metaTitle, metaDescription, noIndex, ogImage { asset->{ url } } },
+    "relatedPosts": relatedPosts[]->[_type == "post" && ($locale != "en" || en.enabled == true)]{
+      _id, slug, "title": select($locale == "en" => en.title, title),
+      "excerpt": select($locale == "en" => en.excerpt, excerpt)
+    }
 `;
-
+const translatedPostFilter = groq`($locale != "en" || (en.enabled == true && defined(en.title) && defined(en.excerpt) && count(en.body) > 0))`;
+export const allPostsQuery = groq`
+  *[_type == "post" && ${translatedPostFilter}] | order(publishedAt desc){ ${postFields} }
+`;
+export const postBySlugQuery = groq`
+  *[_type == "post" && slug.current == $slug && ${translatedPostFilter}][0]{ ${postFields} }
+`;
 export const postSlugsQuery = groq`
-  *[_type == "post" && defined(slug.current)]{
-    "slug": slug.current
-  }
+  *[_type == "post" && defined(slug.current) && ${translatedPostFilter}]{ "slug": slug.current }
 `;
 
 // ── Team & Testimonials ───────────────────────────────────
