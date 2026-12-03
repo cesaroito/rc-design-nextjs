@@ -1,4 +1,4 @@
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { type NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
@@ -42,7 +42,12 @@ export async function POST(req: NextRequest) {
 
     // Next.js 16 — segundo argumento obrigatório
     for (const tag of tags) {
-      revalidateTag(tag, "max");
+      revalidateTag(tag, { expire: 0 });
+    }
+
+    if (!documentType || documentType === "post") {
+      revalidatePath("/blog");
+      revalidatePath("/(pt)/(site)/blog/[slug]", "page");
     }
 
     return NextResponse.json({
