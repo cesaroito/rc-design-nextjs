@@ -63,11 +63,19 @@ const numberFormats = {
   en: { language: "en-US", million: "M", thousand: "K" },
 };
 
+const formatters = new Map<string, Intl.NumberFormat>();
+
+// Criar um formatador é caro; cada combinação de idioma e casas decimais é criada uma única vez.
+function formatterFor(language: string, digits: number) {
+  const key = `${language}-${digits}`;
+  const formatter = formatters.get(key) ?? new Intl.NumberFormat(language, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  formatters.set(key, formatter);
+  return formatter;
+}
+
 export function formatReais(value: number, locale: Locale = "pt") {
   const { language, million, thousand } = numberFormats[locale];
   const inMillions = Math.abs(value) >= 1_000_000;
-  const digits = inMillions ? 1 : 0;
-  const amount = (value / (inMillions ? 1_000_000 : 1_000))
-    .toLocaleString(language, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const amount = formatterFor(language, inMillions ? 1 : 0).format(value / (inMillions ? 1_000_000 : 1_000));
   return `R$ ${amount}${inMillions ? million : thousand}`;
 }
