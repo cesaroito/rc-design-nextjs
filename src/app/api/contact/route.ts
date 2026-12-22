@@ -2,6 +2,11 @@ import { translate } from "@/lib/i18n/translate";
 import type { Locale } from "@/lib/i18n/routes";
 import { type NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
+import { createRateLimiter } from "@/lib/rate-limit";
+
+const ONE_HOUR = 60 * 60 * 1000;
+const allowSender = createRateLimiter({ limit: 3, windowMs: ONE_HOUR });
+const allowConfirmation = createRateLimiter({ limit: 30, windowMs: ONE_HOUR });
 
 const projectTypeLabels: Record<string, string> = {
   "projeto-personalizado": "Projeto personalizado",
@@ -57,6 +62,8 @@ export async function POST(req: NextRequest) {
     const fields = body as Record<string, unknown>;
     if (fields.locale !== undefined && !["pt", "pt-BR", "en"].includes(String(fields.locale))) return NextResponse.json({message:"Invalid language"}, {status:400});
     locale = fields.locale === "en" ? "en" : "pt";
+    // Campo invisível para pessoas: só robôs o preenchem.
+    if (fields.website) return NextResponse.json({ success: true });
     const { name, email: inputEmail, company = "", projectType = "", budget = "", message } = fields;
     const email = typeof inputEmail === "string" ? inputEmail.trim() : inputEmail;
 
@@ -83,7 +90,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: translate("Use o e-mail configurado para testes", locale) }, { status: 400 });
     }
 
-    const fromEmail = from || "RC Design <dev@rcdesign.com.br>";
+    if (!allowSender(email.toLowerCase())) {
+      return NextResponse.json({ message: translate("Você já enviou algumas mensagens. Tente novamente mais tarde ou fale conosco por e-mail.", locale) }, { status: 429 });
+    }
+
+    const fromEmail = from || "Rino <dev@rcdesign.com.br>";
     const toEmail = to || "dev@rcdesign.com.br";
     const safeName = escapeHtml(name.trim());
     const safeEmail = escapeHtml(email);
@@ -92,7 +103,7 @@ export async function POST(req: NextRequest) {
     const projectTypeLabel = projectType ? projectTypeLabels[projectType] : "Contato pelo site";
     const budgetLabel = budget ? budgetLabels[budget] : "";
 
-    // Email interno para a RC Design
+    // Email interno para a Rino
     const internalDelivery = await resend.emails.send({
       from: fromEmail,
       to: toEmail,
@@ -129,6 +140,9 @@ export async function POST(req: NextRequest) {
     if (internalDelivery.error) {
       throw new Error(`Resend: ${internalDelivery.error.message}`);
     }
+
+    // Acima do limite, o contato continua chegando; só a confirmação deixa de ser enviada.
+    if (!allowConfirmation("all")) return NextResponse.json({ success: true });
 
     // Email de confirmação para o cliente
     try {

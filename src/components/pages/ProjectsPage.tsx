@@ -49,8 +49,8 @@ export default async function ProjetosPage({ locale = "pt" }: LocaleProps = {}) 
             Cases & portfólio
           </div>
           <h1 className="font-(family-name:--font-plus-jakarta) font-semibold text-(--ink) text-3xl md:text-5xl leading-tight mb-4">
-            Projetos que entregam
-            <br className="hidden md:block"/> resultados reais
+            O que construímos
+            <br className="hidden md:block"/> e para quem
           </h1>
           <p className="text-[color:var(--ink-65)] text-lg max-w-2xl font-(family-name:--font-dm-sans)">
             Cada projeto começa com escuta. Veja como transformamos desafios

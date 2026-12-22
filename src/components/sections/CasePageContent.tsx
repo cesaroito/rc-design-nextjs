@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
+import { isExternalUrl } from "@/lib/catalog/products";
 interface Result {
     metric: string;
     value: string;
@@ -84,7 +85,7 @@ export function CasePageContent({ project, locale = "pt" }: CasePageContentProps
     return localizeView((<div>
       {/* Hero */}
       <div className="relative px-4 md:px-6 py-16 md:py-24 border-b border-(--line)" style={{
-            background: `linear-gradient(135deg, ${brandColor}12, ${brandColor}04, #ffffff)`,
+            background: `linear-gradient(135deg, ${brandColor}12, ${brandColor}04, var(--page-bg))`,
         }}>
         <div className="max-w-7xl mx-auto">
           {/* Breadcrumb */}
@@ -123,7 +124,7 @@ export function CasePageContent({ project, locale = "pt" }: CasePageContentProps
 
               {/* CTAs */}
               <div className="flex flex-wrap gap-3">
-                {project.liveUrl ? (<a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3 bg-linear-to-br from-[#00708C] to-[#012C40] text-white text-sm font-semibold rounded-xl hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00708C] transition-shadow font-(family-name:--font-dm-sans)">
+                {project.liveUrl && isExternalUrl(project.liveUrl) ? (<a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3 bg-linear-to-br from-[#00708C] to-[#012C40] text-white text-sm font-semibold rounded-xl hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00708C] transition-shadow font-(family-name:--font-dm-sans)">
                     {project.liveLinkLabel || "Ver projeto ao vivo"}
                     <ExternalLink className="w-4 h-4"/>
                   </a>) : null}

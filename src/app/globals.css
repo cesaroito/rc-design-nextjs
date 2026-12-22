@@ -1,14 +1,14 @@
-@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=JetBrains+Mono:wght@400;500&display=swap");
-
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/* As variáveis --font-* vêm de src/lib/fonts.ts. */
+@theme inline {
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), monospace;
+}
+
 /* ─── Design tokens RC Design ───────────────────────────── */
 :root {
-  --font-plus-jakarta: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-dm-sans: "DM Sans", system-ui, sans-serif;
-  --font-jetbrains: "JetBrains Mono", monospace;
-
   --color-navy: #012c40;
   --color-teal: #00708c;
   --color-ice: #daebf2;
@@ -59,23 +59,26 @@ html {
 }
 
 body {
-  font-family: var(--font-dm-sans);
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
   font-size: 1rem;
   line-height: 1.7;
   min-height: 100dvh;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: var(--font-plus-jakarta);
-  font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  color: var(--ink);
+/* Em camada própria, para que as classes de cor e peso prevaleçam. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-plus-jakarta), system-ui, sans-serif;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
 }
 
 /* ─── Seleção de texto ──────────────────────────────────── */
