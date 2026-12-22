@@ -51,6 +51,13 @@ export const featuredProjectsQuery = groq`
   }
 `;
 
+export const homeCasesQuery = groq`
+  *[_type == "project" && slug.current in $slugs]{
+    title, "slug": slug.current, tagline,
+    screenshots[]{ alt, asset->{ url } }
+  }
+`;
+
 export const projectBySlugQuery = groq`
   *[_type == "project" && slug.current == $slug][0]{
     _id, title, slug, client, tagline,

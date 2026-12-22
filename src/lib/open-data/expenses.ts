@@ -1,15 +1,20 @@
+import type { Locale } from "@/lib/i18n/routes";
 import snapshot from "@/data/expenses-2026.json";
 
 export const REAIS_PER_POINT = 20_000;
 
-export const months = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+export const months: Record<Locale, string[]> = {
+  pt: ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"],
+  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+};
+export const MONTH_COUNT = 12;
 
 // A ordem é a dos grupos no arquivo. As cores são variáveis de globals.css, uma por tema.
 export const expenseGroups = [
-  { label: "Divulgação", color: "--data-outreach" },
-  { label: "Transporte", color: "--data-transport" },
-  { label: "Escritório e serviços", color: "--data-office" },
-  { label: "Outros", color: "--data-other" },
+  { label: { pt: "Divulgação", en: "Outreach" }, color: "--data-outreach" },
+  { label: { pt: "Transporte", en: "Transport" }, color: "--data-transport" },
+  { label: { pt: "Escritório e serviços", en: "Office and services" }, color: "--data-office" },
+  { label: { pt: "Outros", en: "Other" }, color: "--data-other" },
 ] as const;
 
 export type GroupFilter = number | null;
@@ -36,9 +41,9 @@ export function totalOf(filter: GroupFilter) {
 
 // Uma coluna por estado e mês, inclusive as que ficaram sem despesa.
 export function columnTotals(filter: GroupFilter) {
-  const columns = expenses.states.flatMap((_, state) => months.map((_, month) => ({ state, month, value: 0 })));
+  const columns = expenses.states.flatMap((_, state) => Array.from({ length: MONTH_COUNT }, (_, month) => ({ state, month, value: 0 })));
   for (const { state, month, value } of expenses.cells.filter(matches(filter))) {
-    columns[state * months.length + month].value += value;
+    columns[state * MONTH_COUNT + month].value += value;
   }
   return columns;
 }
@@ -53,11 +58,16 @@ export function totalsByState() {
   return totals;
 }
 
-const millions = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const thousands = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
+const numberFormats = {
+  pt: { language: "pt-BR", million: " mi", thousand: " mil" },
+  en: { language: "en-US", million: "M", thousand: "K" },
+};
 
-export function formatReais(value: number) {
-  return Math.abs(value) >= 1_000_000
-    ? `R$ ${millions.format(value / 1_000_000)} mi`
-    : `R$ ${thousands.format(value / 1_000)} mil`;
+export function formatReais(value: number, locale: Locale = "pt") {
+  const { language, million, thousand } = numberFormats[locale];
+  const inMillions = Math.abs(value) >= 1_000_000;
+  const digits = inMillions ? 1 : 0;
+  const amount = (value / (inMillions ? 1_000_000 : 1_000))
+    .toLocaleString(language, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return `R$ ${amount}${inMillions ? million : thousand}`;
 }

@@ -5,7 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { BufferAttribute, BufferGeometry, Color, MathUtils, ShaderMaterial, Vector2, Vector3, type Points } from "three";
 import { expenseGroups, type GroupFilter } from "@/lib/open-data/expenses";
 import { subscribeToTheme } from "@/lib/theme";
-import { chartLayout, storyLayout } from "./layout";
+import { chartLayout, pointCount, storyLayout } from "./layout";
 import { fragmentShader, vertexShader } from "./shaders";
 
 const FILTER_SPEED = 1.6;
@@ -37,6 +37,7 @@ function createMaterial() {
     uniforms: {
       uStage: { value: 0 },
       uTime: { value: 0 },
+      uCount: { value: pointCount },
       uFilterMix: { value: 1 },
       uPointScale: { value: 1 },
       uDistance: { value: 10 },

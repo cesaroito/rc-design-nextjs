@@ -5,9 +5,9 @@ const steps = [
     { title: "Delimitar o piloto", text: "Definimos uma primeira entrega, as integrações necessárias e os critérios para avaliar o resultado." },
     { title: "Validar a entrega", text: "Revisamos o que foi construído com a equipe e combinamos os próximos passos a partir do uso." },
 ];
-export function HowWeStartSection({ locale = "pt" }: LocaleProps = {}) {
-    return localizeView((<section className="px-4 md:px-6 py-16 md:py-20 bg-(--page-bg) border-b border-[#00708C]/10" aria-labelledby="how-we-start">
-      <div className="max-w-7xl mx-auto">
+export function HowWeStartSection({ locale = "pt", containerClass = "mx-auto max-w-[83rem] px-4 md:px-6" }: LocaleProps & { containerClass?: string } = {}) {
+    return localizeView((<section className="py-16 md:py-20 bg-(--page-bg) border-y border-(--line)" aria-labelledby="how-we-start">
+      <div className={containerClass}>
         <h2 id="how-we-start" className="font-(family-name:--font-plus-jakarta) font-semibold text-(--ink) text-3xl md:text-4xl mb-4">Como começamos</h2>
         <p className="text-[color:var(--ink-75)] max-w-2xl mb-10">Você não precisa chegar com a solução pronta. Podemos começar por um fluxo e definir o escopo juntos.</p>
         <ol className="grid grid-cols-1 md:grid-cols-3 gap-8">

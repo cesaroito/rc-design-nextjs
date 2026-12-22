@@ -5,6 +5,7 @@ import type { ThreeEvent } from "@react-three/fiber";
 import { Matrix4, type InstancedMesh } from "three";
 import { columnTotals, type GroupFilter } from "@/lib/open-data/expenses";
 import { columnHeight, columnPosition } from "./layout";
+import { STAGES } from "./stages";
 
 const COLUMN_WIDTH = 0.34;
 
@@ -41,7 +42,7 @@ export function ColumnTargets({ stage, filter, onHover }: ColumnTargetsProps) {
   }, [columns]);
 
   function handleMove(event: ThreeEvent<PointerEvent>) {
-    if (stage.current < 1.95 || event.instanceId === undefined) return onHover(null);
+    if (Math.abs(stage.current - STAGES.data) > 0.05 || event.instanceId === undefined) return onHover(null);
     event.stopPropagation();
     onHover({ ...columns[event.instanceId], x: event.clientX, y: event.clientY });
   }

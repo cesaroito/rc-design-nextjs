@@ -1,12 +1,15 @@
+import type { Locale } from "@/lib/i18n/routes";
 import { expenseGroups, expenses, formatReais, totalsByState, type GroupFilter } from "@/lib/open-data/expenses";
+import { storyCopy } from "./copy";
 
-const VISIBLE_STATES = 10;
+const VISIBLE_STATES = 6;
 const rows = totalsByState();
 
 const valueOf = (row: (typeof rows)[number], filter: GroupFilter) => (filter === null ? row.total : row.groups[filter]);
 
 // Versão 2D do mesmo dado: funciona sem WebGL e com leitor de tela.
-export function ExpenseBars({ filter }: { filter: GroupFilter }) {
+export function ExpenseBars({ filter, locale }: { filter: GroupFilter; locale: Locale }) {
+  const copy = storyCopy[locale].bars;
   const ranked = [...rows].sort((a, b) => valueOf(b, filter) - valueOf(a, filter)).slice(0, VISIBLE_STATES);
   const largest = valueOf(ranked[0], filter);
 
@@ -19,28 +22,28 @@ export function ExpenseBars({ filter }: { filter: GroupFilter }) {
             <span className="flex h-3 gap-0.5" aria-hidden="true">
               {expenseGroups.map((group, index) => (filter === null || filter === index) && (
                 <span
-                  key={group.label}
-                  title={`${group.label}: ${formatReais(row.groups[index])}`}
+                  key={group.label.pt}
+                  title={`${group.label[locale]}: ${formatReais(row.groups[index], locale)}`}
                   className="h-full last:rounded-r"
                   style={{ width: `${(row.groups[index] / largest) * 100}%`, backgroundColor: `var(${group.color})` }}
                 />
               ))}
             </span>
-            <span className="text-right font-mono text-sm text-(--ink)">{formatReais(valueOf(row, filter))}</span>
+            <span className="text-right font-mono text-sm text-(--ink)">{formatReais(valueOf(row, filter), locale)}</span>
           </li>
         ))}
       </ul>
 
       <details className="mt-8">
         <summary className="w-fit cursor-pointer rounded text-sm font-semibold text-(--accent) underline underline-offset-4">
-          Ver a tabela com os {rows.length} estados
+          {copy.table(rows.length)}
         </summary>
-        <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label="Tabela de despesas por estado">
+        <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label={copy.tableLabel}>
           <table className="w-full min-w-xl text-left text-sm">
-            <caption className="sr-only">Despesas da cota parlamentar por estado e grupo em {expenses.year}</caption>
+            <caption className="sr-only">{copy.caption(expenses.year)}</caption>
             <thead className="text-(--ink-75)">
               <tr>
-                {["Estado", ...expenseGroups.map(({ label }) => label), "Total"].map((heading) => (
+                {[copy.state, ...expenseGroups.map(({ label }) => label[locale]), "Total"].map((heading) => (
                   <th key={heading} scope="col" className="border-b border-(--line) py-2 pr-4 font-medium">{heading}</th>
                 ))}
               </tr>
@@ -50,7 +53,7 @@ export function ExpenseBars({ filter }: { filter: GroupFilter }) {
                 <tr key={row.state}>
                   <th scope="row" className="border-b border-(--line) py-2 pr-4 font-medium">{row.state}</th>
                   {[...row.groups, row.total].map((value, index) => (
-                    <td key={index} className="border-b border-(--line) py-2 pr-4">{formatReais(value)}</td>
+                    <td key={index} className="border-b border-(--line) py-2 pr-4">{formatReais(value, locale)}</td>
                   ))}
                 </tr>
               ))}

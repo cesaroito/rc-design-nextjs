@@ -3,11 +3,12 @@ import { useSyncExternalStore } from "react";
 let supported: boolean | undefined;
 
 // O 3D é um complemento: não carrega com movimento reduzido, economia de dados ou sem WebGL2.
+// Criar um contexto só para testar travaria a carga; falhas reais ficam com o SceneBoundary.
 function canRender3d() {
   if (supported !== undefined) return supported;
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  supported = !reducedMotion && !connection?.saveData && !!document.createElement("canvas").getContext("webgl2");
+  supported = !reducedMotion && !connection?.saveData && typeof WebGL2RenderingContext !== "undefined";
   return supported;
 }
 
