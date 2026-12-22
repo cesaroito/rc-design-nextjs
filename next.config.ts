@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
 
+  // Só em desenvolvimento: permite testar em celulares da mesma rede Wi-Fi
+  allowedDevOrigins: ["192.168.*.*"],
+
   // Só o projeto da Rino no CDN do Sanity pode passar pelo otimizador
   images: {
     remotePatterns: [
