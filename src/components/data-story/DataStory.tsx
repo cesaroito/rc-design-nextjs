@@ -11,10 +11,11 @@ import { storyCopy } from "./copy";
 import { useCanRender3d } from "./environment";
 import { ExpenseBars } from "./ExpenseBars";
 import { GroupFilterControl } from "./GroupFilterControl";
+import { loadScene } from "./load-scene";
 import { SceneBoundary } from "./SceneBoundary";
 import { STAGES } from "./stages";
 
-const ParticleScene = dynamic(() => import("./ParticleScene"), { ssr: false });
+const ParticleScene = dynamic(loadScene, { ssr: false });
 
 const HEADER_HEIGHT = 64;
 const ROTATION_PER_PIXEL = 0.006;
@@ -81,14 +82,16 @@ export function DataStory({ cases, contact, locale = "pt" }: DataStoryProps) {
     </Link>
   );
 
-  // O 3D só começa a baixar depois que a página já está pronta para uso.
+  // O 3D só começa a baixar depois que a página terminou de carregar.
   useEffect(() => {
-    if (typeof requestIdleCallback === "undefined") {
-      const timer = setTimeout(() => setIdle(true), 600);
-      return () => clearTimeout(timer);
-    }
-    const request = requestIdleCallback(() => setIdle(true), { timeout: 2500 });
-    return () => cancelIdleCallback(request);
+    let timer: ReturnType<typeof setTimeout>;
+    const start = () => { timer = setTimeout(() => setIdle(true), 200); };
+    if (document.readyState === "complete") start();
+    else addEventListener("load", start, { once: true });
+    return () => {
+      clearTimeout(timer);
+      removeEventListener("load", start);
+    };
   }, []);
 
   useEffect(() => {
@@ -132,9 +135,11 @@ export function DataStory({ cases, contact, locale = "pt" }: DataStoryProps) {
       onPointerLeave={() => { dragStart.current = null; setHovered(null); }}
     >
       <div className="sticky top-16 h-[calc(100svh-4rem)] overflow-hidden">
-        {canRender3d === false && (
-          <div aria-hidden="true" className="absolute inset-0 bg-(image:--story-poster) bg-cover bg-center" />
-        )}
+        {/* Mostra a nuvem desde o primeiro instante e se dissolve quando o 3D fica pronto. */}
+        <div
+          aria-hidden="true"
+          className={`absolute inset-0 bg-(image:--story-poster) bg-cover bg-position-[64%_50%] transition-opacity duration-1000 ${ready && !failed ? "opacity-0" : "opacity-100"}`}
+        />
         {canRender3d && idle && (
           <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}>
             <SceneBoundary onError={() => setFailed(true)}>

@@ -46,8 +46,6 @@ function onSphere(random: () => number, radius: number): Vector {
   return [Math.cos(angle) * ring * radius, height * radius, Math.sin(angle) * ring * radius];
 }
 
-const add = (a: Vector, b: Vector): Vector => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-
 export function columnPosition(state: number, month: number): Vector {
   return [
     (month - (MONTH_COUNT - 1) / 2) * MONTH_GAP,
@@ -73,35 +71,35 @@ const points: Point[] = expenses.cells.flatMap(({ state, month, group, value }) 
 export const pointCount = points.length;
 
 // Empilha os pontos do filtro. Os demais ficam no piso, com visibilidade zero.
+// São milhares de pontos: os laços gravam direto nos vetores, sem criar objetos por ponto.
 export function chartLayout(filter: GroupFilter) {
   const positions = new Float32Array(pointCount * 3);
   const visibility = new Float32Array(pointCount);
-  const stacked = new Map<string, number>();
+  const stacked = new Uint16Array(expenses.states.length * MONTH_COUNT);
 
-  points.forEach(({ state, month, group }, index) => {
-    const [x, y, z] = columnPosition(state, month);
-    const visible = filter === null || filter === group;
-    if (!visible) {
-      positions.set([x, y, z], index * 3);
-      return;
+  for (let index = 0; index < pointCount; index++) {
+    const { state, month, group } = points[index];
+    let x = (month - (MONTH_COUNT - 1) / 2) * MONTH_GAP;
+    let y = FLOOR;
+    let z = (state - (expenses.states.length - 1) / 2) * STATE_GAP;
+
+    if (filter === null || filter === group) {
+      const order = stacked[state * MONTH_COUNT + month]++;
+      const slot = order % POINTS_PER_LAYER;
+      x += ((slot % POINTS_PER_SIDE) - 0.5) * POINT_GAP;
+      y += (Math.floor(order / POINTS_PER_LAYER) + 0.5) * POINT_GAP;
+      z += (Math.floor(slot / POINTS_PER_SIDE) - 0.5) * POINT_GAP;
+      visibility[index] = 1;
     }
-
-    const key = `${state}|${month}`;
-    const order = stacked.get(key) ?? 0;
-    stacked.set(key, order + 1);
-
-    const slot = order % POINTS_PER_LAYER;
-    const column = (slot % POINTS_PER_SIDE) - 0.5;
-    const row = Math.floor(slot / POINTS_PER_SIDE) - 0.5;
-    const layer = Math.floor(order / POINTS_PER_LAYER);
-    positions.set([x + column * POINT_GAP, y + (layer + 0.5) * POINT_GAP, z + row * POINT_GAP], index * 3);
-    visibility[index] = 1;
-  });
+    positions[index * 3] = x;
+    positions[index * 3 + 1] = y;
+    positions[index * 3 + 2] = z;
+  }
 
   return { positions, visibility };
 }
 
-export function storyLayout() {
+function createStoryLayout() {
   const random = createRandom(2026);
   const cloud = new Float32Array(pointCount * 3);
   const linkStart = new Float32Array(pointCount * 3);
@@ -109,26 +107,35 @@ export function storyLayout() {
   const seeds = new Float32Array(pointCount);
   const groups = new Float32Array(pointCount);
 
-  points.forEach(({ group }, index) => {
+  for (let index = 0; index < pointCount; index++) {
+    const offset = index * 3;
     const direction = onSphere(random, 1);
     const distance = 1.4 + Math.sqrt(random()) * 5.4;
-    cloud.set([direction[0] * distance * 1.25, direction[1] * distance * 0.75, direction[2] * distance * 0.8], index * 3);
+    cloud[offset] = direction[0] * distance * 1.25;
+    cloud[offset + 1] = direction[1] * distance * 0.75;
+    cloud[offset + 2] = direction[2] * distance * 0.8;
 
+    // Um a cada cinco pontos viaja do sistema até o centro; os outros formam a esfera do sistema.
     const system = systems[Math.floor(random() * systems.length)];
     const travels = random() > 0.8 && system !== systems[0];
-    if (travels) {
-      const spread = onSphere(random, 0.035);
-      linkStart.set(add(system.position, spread), index * 3);
-      linkEnd.set(add(systems[0].position, spread), index * 3);
-    } else {
-      const spot = add(system.position, onSphere(random, system.radius));
-      linkStart.set(spot, index * 3);
-      linkEnd.set(spot, index * 3);
+    const spread = onSphere(random, travels ? 0.035 : system.radius);
+    const target = travels ? systems[0] : system;
+    for (let axis = 0; axis < 3; axis++) {
+      linkStart[offset + axis] = system.position[axis] + spread[axis];
+      linkEnd[offset + axis] = target.position[axis] + spread[axis];
     }
 
     seeds[index] = random();
-    groups[index] = group;
-  });
+    groups[index] = points[index].group;
+  }
 
   return { cloud, linkStart, linkEnd, seeds, groups };
+}
+
+let story: ReturnType<typeof createStoryLayout> | undefined;
+
+// O cálculo é pesado: fica guardado para ser feito antes da montagem da cena.
+export function storyLayout() {
+  story ??= createStoryLayout();
+  return story;
 }

@@ -179,7 +179,7 @@ body {
 /* História de dados. As cores dos grupos foram validadas em cada fundo, inclusive para daltonismo. */
 :root {
   --story-eyebrow: #1b7a56;
-  --story-poster: url(/data-story/poster-light.webp);
+  --story-poster: url(/data-story/mobile-light.avif);
   --data-outreach: #c27310;
   --data-transport: #1d6fd0;
   --data-office: #1f9a6c;
@@ -190,7 +190,7 @@ body {
 }
 :root[data-theme="dark"] {
   --story-eyebrow: #87deb3;
-  --story-poster: url(/data-story/poster.webp);
+  --story-poster: url(/data-story/mobile-dark.avif);
   --data-outreach: #d98a20;
   --data-transport: #2b8be6;
   --data-office: #2fae7c;
@@ -212,6 +212,11 @@ body {
   }
 }
 @keyframes case-straighten { from { transform:rotateX(14deg) scale(.95); } to { transform:none; } }
+
+@media (min-width:1024px) {
+  :root { --story-poster:url(/data-story/desktop-light.avif); }
+  :root[data-theme="dark"] { --story-poster:url(/data-story/desktop-dark.avif); }
+}
 
 html,body { background-color:var(--page-bg); }
 .theme-logo-dark { display:none; }
