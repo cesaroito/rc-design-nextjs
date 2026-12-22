@@ -20,7 +20,7 @@ interface SiteSettings {
     };
 }
 type Status = "idle" | "loading" | "success" | "error";
-const emptyForm = { name: "", email: "", company: "", message: "" };
+const emptyForm = { name: "", email: "", company: "", message: "", website: "" };
 const inputClass = "w-full px-4 py-3 border border-[#00708C]/30 rounded-xl text-(--ink) bg-(--surface) focus:outline-2 focus:outline-offset-2 focus:outline-[#00708C]";
 export function ContactPageClient({ settings, showPrivacyNotice = false, locale = "pt" }: {
     settings?: SiteSettings | null;
@@ -63,7 +63,7 @@ export function ContactPageClient({ settings, showPrivacyNotice = false, locale 
             const response = await fetch("/api/contact", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ locale, name: form.name.trim(), email: form.email.trim(), company: form.company.trim(), message: form.message.trim() }),
+                body: JSON.stringify({ locale, name: form.name.trim(), email: form.email.trim(), company: form.company.trim(), message: form.message.trim(), website: form.website }),
             });
             const result = await response.json().catch(() => null);
             if (!response.ok || result?.success !== true) {
@@ -108,6 +108,10 @@ export function ContactPageClient({ settings, showPrivacyNotice = false, locale 
                   <label htmlFor="contact-message" className="block text-(--ink) font-medium mb-2">Qual desafio você quer resolver? (obrigatório)</label>
                   <p id="contact-message-hint" className="text-sm text-[color:var(--ink-75)] mb-2">Conte como funciona hoje e o que precisa mudar. Até 5.000 caracteres.</p>
                   <textarea id="contact-message" name="message" aria-describedby="contact-message-hint" required maxLength={5000} rows={6} value={form.message} onChange={(event) => update("message", event.target.value)} className={`${inputClass} resize-y`}/>
+                </div>
+                <div className="hidden" aria-hidden="true">
+                  <label htmlFor="contact-website">Website</label>
+                  <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={form.website} onChange={(event) => update("website", event.target.value)}/>
                 </div>
                 {showPrivacyNotice && <p className="text-sm leading-relaxed text-(--ink)">
                   Usamos os dados informados para responder à sua solicitação, entender sua demanda e preparar uma proposta quando solicitada. Seu contato não será incluído em campanhas comerciais. Consulte a <Link href="/privacidade" className="text-(--accent) underline underline-offset-4">Política de Privacidade</Link>.

@@ -42,7 +42,7 @@ export function Header({ settings, locale = "pt" }: HeaderProps & LocaleProps) {
     const logoUrl = settings?.logo?.asset?.url;
     const logoAlt = settings?.logo?.alt ?? siteTitle;
     const ctaHref = "/contato";
-    const ctaClass = "inline-flex justify-center rounded-xl bg-[#012C40] px-5 py-3 text-sm font-semibold text-white hover:bg-[#00708C] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00708C]";
+    const ctaClass = "inline-flex justify-center rounded-xl bg-[#00708C] px-5 py-3 text-sm font-semibold text-white hover:bg-[#005a70] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00708C]";
     useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 20);
         window.addEventListener("scroll", onScroll, { passive: true });

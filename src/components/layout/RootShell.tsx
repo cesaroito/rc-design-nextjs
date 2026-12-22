@@ -1,6 +1,7 @@
 import { commercialDescription } from "@/lib/page-metadata";
 import type { Metadata, Viewport } from "next";
 import "@/app/globals.css";
+import { fontVariables } from "@/lib/fonts";
 import { translate } from "@/lib/i18n/translate";
 import type { Locale } from "@/lib/i18n/routes";
 import { GoogleTagManager } from "@next/third-parties/google";
@@ -79,7 +80,7 @@ export async function rootMetadata(locale: Locale): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: "#012C40",
-  colorScheme: "light",
+  colorScheme: "light dark",
   width: "device-width",
   initialScale: 1,
 };
@@ -97,7 +98,7 @@ export default async function RootShell({
   const gtmId = process.env.RINO_HOMOLOGACAO === "1" ? undefined : settings?.gtmId;
 
   return (
-    <html lang={locale === "en" ? "en" : "pt-BR"} suppressHydrationWarning>
+    <html lang={locale === "en" ? "en" : "pt-BR"} className={fontVariables} suppressHydrationWarning>
       <body><script dangerouslySetInnerHTML={{ __html: `(function(){try{var s=localStorage.getItem('rino-theme');var d=s==='dark'||(s!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';}catch(e){}})();` }} />
         <OrganizationJsonLd
           siteTitle={settings?.siteTitle}

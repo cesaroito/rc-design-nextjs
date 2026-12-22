@@ -73,6 +73,13 @@ export const projectSlugsQuery = groq`
   }
 `;
 
+export const projectSitemapQuery = groq`
+  *[_type == "project" && defined(slug.current) && seo.noIndex != true]{
+    "slug": slug.current,
+    "updatedAt": _updatedAt
+  }
+`;
+
 // ── Services ──────────────────────────────────────────────
 export const allServicesQuery = groq`
   *[_type == "service"] | order(order asc){

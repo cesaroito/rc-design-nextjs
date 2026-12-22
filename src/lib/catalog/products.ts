@@ -94,6 +94,11 @@ export function productAnchor(slug: string) {
   return `produto-${slug}`;
 }
 
+// Verdadeiro só para endereços fora do site da Rino.
+export function isExternalUrl(href: string) {
+  return "target" in productLinkProps(href);
+}
+
 // Mantém os destinos do próprio site na mesma origem, inclusive na homologação.
 export function productLinkProps(href: string) {
   if (href.startsWith("/") && !href.startsWith("//")) return { href };

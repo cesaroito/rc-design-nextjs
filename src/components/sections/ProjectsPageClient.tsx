@@ -6,6 +6,7 @@ import type { LocaleProps } from "@/lib/i18n/routes";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { isExternalUrl } from "@/lib/catalog/products";
 import { ArrowRight, X } from "lucide-react";
 interface Project {
     _id: string;
@@ -96,7 +97,7 @@ function ProjectCard({ project, locale = "pt" }: {
             Ver case completo
             <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform"/>
           </Link>
-          {project.liveUrl && (<a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-[color:var(--ink-40)] hover:text-(--accent) transition-colors font-(family-name:--font-dm-sans)">
+          {project.liveUrl && isExternalUrl(project.liveUrl) && (<a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-[color:var(--ink-40)] hover:text-(--accent) transition-colors font-(family-name:--font-dm-sans)">
               Ver site ↗
             </a>)}
         </div>
