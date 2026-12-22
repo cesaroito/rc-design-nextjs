@@ -1,17 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Permite imagens do Sanity CDN e AWS S3
+  poweredByHeader: false,
+
+  // Só o projeto da Rino no CDN do Sanity pode passar pelo otimizador
   images: {
     remotePatterns: [
       {
         protocol: "https",
         hostname: "cdn.sanity.io",
-        pathname: "/images/**",
-      },
-      {
-        protocol: "https",
-        hostname: "**.amazonaws.com",
+        pathname: "/images/62ovrvlr/**",
       },
     ],
     formats: ["image/avif", "image/webp"],
