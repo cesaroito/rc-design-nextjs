@@ -4,12 +4,12 @@ export const REAIS_PER_POINT = 20_000;
 
 export const months = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
-// Cores validadas para fundo escuro, inclusive para daltonismo. A ordem é a dos grupos no arquivo.
+// A ordem é a dos grupos no arquivo. As cores são variáveis de globals.css, uma por tema.
 export const expenseGroups = [
-  { label: "Divulgação", color: "#d98a20" },
-  { label: "Transporte", color: "#2b8be6" },
-  { label: "Escritório e serviços", color: "#2fae7c" },
-  { label: "Outros", color: "#8a9aa5" },
+  { label: "Divulgação", color: "--data-outreach" },
+  { label: "Transporte", color: "--data-transport" },
+  { label: "Escritório e serviços", color: "--data-office" },
+  { label: "Outros", color: "--data-other" },
 ] as const;
 
 export type GroupFilter = number | null;

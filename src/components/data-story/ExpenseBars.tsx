@@ -15,42 +15,42 @@ export function ExpenseBars({ filter }: { filter: GroupFilter }) {
       <ul className="space-y-3">
         {ranked.map((row) => (
           <li key={row.state} className="grid grid-cols-[2rem_1fr_6.5rem] items-center gap-3">
-            <span className="font-mono text-sm text-[#bdcdd7]">{row.state}</span>
+            <span className="font-mono text-sm text-(--ink-75)">{row.state}</span>
             <span className="flex h-3 gap-0.5" aria-hidden="true">
               {expenseGroups.map((group, index) => (filter === null || filter === index) && (
                 <span
                   key={group.label}
                   title={`${group.label}: ${formatReais(row.groups[index])}`}
                   className="h-full last:rounded-r"
-                  style={{ width: `${(row.groups[index] / largest) * 100}%`, backgroundColor: group.color }}
+                  style={{ width: `${(row.groups[index] / largest) * 100}%`, backgroundColor: `var(${group.color})` }}
                 />
               ))}
             </span>
-            <span className="text-right font-mono text-sm text-white">{formatReais(valueOf(row, filter))}</span>
+            <span className="text-right font-mono text-sm text-(--ink)">{formatReais(valueOf(row, filter))}</span>
           </li>
         ))}
       </ul>
 
       <details className="mt-8">
-        <summary className="w-fit cursor-pointer rounded text-sm font-semibold text-[#7ed6e8] underline underline-offset-4">
+        <summary className="w-fit cursor-pointer rounded text-sm font-semibold text-(--accent) underline underline-offset-4">
           Ver a tabela com os {rows.length} estados
         </summary>
         <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label="Tabela de despesas por estado">
           <table className="w-full min-w-xl text-left text-sm">
             <caption className="sr-only">Despesas da cota parlamentar por estado e grupo em {expenses.year}</caption>
-            <thead className="text-[#bdcdd7]">
+            <thead className="text-(--ink-75)">
               <tr>
                 {["Estado", ...expenseGroups.map(({ label }) => label), "Total"].map((heading) => (
-                  <th key={heading} scope="col" className="border-b border-white/15 py-2 pr-4 font-medium">{heading}</th>
+                  <th key={heading} scope="col" className="border-b border-(--line) py-2 pr-4 font-medium">{heading}</th>
                 ))}
               </tr>
             </thead>
             <tbody className="font-mono tabular-nums">
               {rows.map((row) => (
                 <tr key={row.state}>
-                  <th scope="row" className="border-b border-white/10 py-2 pr-4 font-medium">{row.state}</th>
+                  <th scope="row" className="border-b border-(--line) py-2 pr-4 font-medium">{row.state}</th>
                   {[...row.groups, row.total].map((value, index) => (
-                    <td key={index} className="border-b border-white/10 py-2 pr-4">{formatReais(value)}</td>
+                    <td key={index} className="border-b border-(--line) py-2 pr-4">{formatReais(value)}</td>
                   ))}
                 </tr>
               ))}

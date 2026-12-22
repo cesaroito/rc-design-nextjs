@@ -24,16 +24,16 @@ const labels: SceneLabel[] = [
     text: name,
     position: [x, index === 0 ? y : y + Math.sign(y) * (radius + 0.28), z],
     stage: 1,
-    className: index === 0 ? "rounded-full bg-[#06151e]/85 px-4 py-2 text-base font-semibold text-white" : "text-sm text-[#d5e2e9]",
+    className: index === 0 ? "rounded-full bg-(--story-bg)/85 px-4 py-2 text-base font-semibold text-(--ink)" : "text-sm text-(--ink-85)",
   })),
   ...months.map((text, month): SceneLabel => {
     const [x, y, z] = columnPosition(lastState, month);
-    return { text, position: [x, y, z + 0.6], stage: 2, className: `font-mono text-xs text-[#bdcdd7] ${month % 3 ? "max-lg:hidden" : ""}` };
+    return { text, position: [x, y, z + 0.6], stage: 2, className: `font-mono text-xs text-(--ink-75) ${month % 3 ? "max-lg:hidden" : ""}` };
   }),
   ...expenses.states.flatMap((text, state): SceneLabel[] => {
     if (state % STATE_LABEL_STEP) return [];
     const [x, y, z] = columnPosition(state, 0);
-    return [{ text, position: [x - 0.7, y, z], stage: 2, className: "font-mono text-xs text-[#bdcdd7]" }];
+    return [{ text, position: [x - 0.7, y, z], stage: 2, className: "font-mono text-xs text-(--ink-75)" }];
   }),
 ];
 

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { BufferAttribute, BufferGeometry, Color, MathUtils, ShaderMaterial, Vector2, Vector3, type Points } from "three";
 import { expenseGroups, type GroupFilter } from "@/lib/open-data/expenses";
+import { subscribeToTheme } from "@/lib/theme";
 import { chartLayout, storyLayout } from "./layout";
 import { fragmentShader, vertexShader } from "./shaders";
 
@@ -41,9 +42,22 @@ function createMaterial() {
       uDistance: { value: 10 },
       uPointerForce: { value: 0 },
       uPointer: { value: new Vector2() },
-      uGroupColors: { value: expenseGroups.map(({ color }) => new Color(color)) },
+      uGroupColors: { value: expenseGroups.map(() => new Color()) },
+      uFarColor: { value: new Color() },
+      uNearColor: { value: new Color() },
+      uSparkColor: { value: new Color() },
     },
   });
+}
+
+// O shader não lê CSS: copia as cores do tema atual para os uniforms.
+function applyThemeColors({ uniforms }: ShaderMaterial) {
+  const styles = getComputedStyle(document.documentElement);
+  const read = (target: Color, name: string) => target.set(styles.getPropertyValue(name).trim());
+  expenseGroups.forEach(({ color }, index) => read(uniforms.uGroupColors.value[index], color));
+  read(uniforms.uFarColor.value, "--particle-far");
+  read(uniforms.uNearColor.value, "--particle-near");
+  read(uniforms.uSparkColor.value, "--particle-spark");
 }
 
 function replaceAttribute(geometry: BufferGeometry, name: string, values: ArrayLike<number>) {
@@ -71,6 +85,12 @@ export function ParticleField({ stage, filter }: ParticleFieldProps) {
     geometry.dispose();
     material.dispose();
   }, [geometry, material]);
+
+  useLayoutEffect(() => {
+    const update = () => applyThemeColors(material);
+    update();
+    return subscribeToTheme(update);
+  }, [material]);
 
   // A animação do filtro parte do layout anterior.
   useEffect(() => {

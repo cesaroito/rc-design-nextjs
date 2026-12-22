@@ -5,10 +5,10 @@ interface GroupFilterControlProps {
   onChange: (filter: GroupFilter) => void;
 }
 
-const buttonClass = "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7ed6e8]";
+const buttonClass = "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--accent)";
 const stateClass = (selected: boolean) => selected
-  ? "border-[#7ed6e8] bg-[#7ed6e8]/15 text-white"
-  : "border-white/20 bg-[#06151e]/70 text-[#bdcdd7] hover:border-white/50";
+  ? "border-(--accent) bg-(--accent)/15 text-(--ink)"
+  : "border-(--ink)/25 bg-(--story-bg)/70 text-(--ink-75) hover:border-(--ink)/50";
 
 // Filtro e legenda ao mesmo tempo.
 export function GroupFilterControl({ value, onChange }: GroupFilterControlProps) {
@@ -19,7 +19,7 @@ export function GroupFilterControl({ value, onChange }: GroupFilterControlProps)
       </button>
       {expenseGroups.map(({ label, color }, index) => (
         <button key={label} type="button" aria-pressed={value === index} onClick={() => onChange(index)} className={`${buttonClass} ${stateClass(value === index)}`}>
-          <span aria-hidden="true" className="size-2.5 rounded-full" style={{ backgroundColor: color }} />
+          <span aria-hidden="true" className="size-2.5 rounded-full" style={{ backgroundColor: `var(${color})` }} />
           {label}
         </button>
       ))}

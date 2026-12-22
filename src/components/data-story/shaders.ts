@@ -7,6 +7,9 @@ export const vertexShader = /* glsl */ `
   uniform float uPointerForce;
   uniform vec2 uPointer;
   uniform vec3 uGroupColors[4];
+  uniform vec3 uFarColor;
+  uniform vec3 uNearColor;
+  uniform vec3 uSparkColor;
 
   attribute vec3 aLinkStart;
   attribute vec3 aLinkEnd;
@@ -58,8 +61,8 @@ export const vertexShader = /* glsl */ `
     gl_Position = projectionMatrix * viewPoint;
     gl_PointSize = size * shown * uPointScale / depth;
 
-    vec3 quiet = mix(vec3(0.10, 0.36, 0.46), vec3(0.49, 0.84, 0.91), aSeed * aSeed);
-    vec3 loose = aSeed > 0.9 ? vec3(0.53, 0.87, 0.70) : quiet;
+    vec3 quiet = mix(uFarColor, uNearColor, aSeed * aSeed);
+    vec3 loose = aSeed > 0.9 ? uSparkColor : quiet;
     vColor = mix(loose, uGroupColors[int(aGroup + 0.5)], toChart);
     vOpacity = shown * mix(smoothstep(uDistance + 7.0, uDistance - 4.0, depth), 1.0, toChart);
   }

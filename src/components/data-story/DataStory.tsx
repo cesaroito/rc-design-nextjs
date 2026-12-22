@@ -30,9 +30,9 @@ function Panel({ children, className = "" }: { children: ReactNode; className?: 
   );
 }
 
-const headingClass = "mb-5 text-4xl font-semibold leading-[1.05] tracking-tight text-white text-balance md:text-6xl";
-const textClass = "mb-7 text-lg leading-relaxed text-[#c9d8e0]";
-const eyebrowClass = "mb-4 font-mono text-sm text-[#87deb3]";
+const headingClass = "mb-5 text-4xl font-semibold leading-[1.05] tracking-tight text-(--ink) text-balance md:text-6xl";
+const textClass = "mb-7 text-lg leading-relaxed text-(--ink-80)";
+const eyebrowClass = "mb-4 font-mono text-sm text-(--story-eyebrow)";
 
 export function DataStory() {
   const track = useRef<HTMLDivElement>(null);
@@ -85,7 +85,7 @@ export function DataStory() {
   }
 
   return (
-    <div className="bg-[#06151e] text-white">
+    <div className="bg-(--story-bg) text-(--ink)">
       <div
         ref={track}
         className="relative touch-pan-y"
@@ -96,7 +96,7 @@ export function DataStory() {
       >
         <div className="sticky top-16 h-[calc(100svh-4rem)] overflow-hidden">
           {canRender3d === false && (
-            <div aria-hidden="true" className="absolute inset-0 bg-[url(/data-story/poster.webp)] bg-cover bg-center" />
+            <div aria-hidden="true" className="absolute inset-0 bg-(image:--story-poster) bg-cover bg-center" />
           )}
           {canRender3d && idle && (
             <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}>
@@ -111,7 +111,7 @@ export function DataStory() {
               />
             </div>
           )}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#06151e] via-[#06151e]/70 via-40% to-60% lg:bg-linear-to-r lg:from-[#06151e] lg:via-[#06151e]/70 lg:via-35% lg:to-55%" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-t from-(--story-bg) via-(--story-bg)/70 via-40% to-60% lg:bg-linear-to-r lg:from-(--story-bg) lg:via-(--story-bg)/70 lg:via-35% lg:to-55%" />
         </div>
 
         <div className="pointer-events-none relative -mt-[calc(100svh-4rem)]">
@@ -121,7 +121,7 @@ export function DataStory() {
             <p className={textClass}>
               Informação espalhada não ajuda ninguém. A Rino conecta sistemas, organiza dados e constrói o software que coloca tudo para trabalhar.
             </p>
-            <Link href="/contato" className="inline-flex items-center gap-2 rounded-xl bg-[#c62d3a] px-6 py-4 font-semibold text-white hover:bg-[#a8212e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7ed6e8]">
+            <Link href="/contato" className="inline-flex items-center gap-2 rounded-xl bg-[#c62d3a] px-6 py-4 font-semibold text-white hover:bg-[#a8212e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--accent)">
               Conte seu desafio <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </Panel>
@@ -148,22 +148,22 @@ export function DataStory() {
         {hovered && (
           <div
             role="status"
-            className="pointer-events-none fixed z-40 rounded-lg border border-white/15 bg-[#0c1f2b] px-3 py-2 text-sm shadow-xl"
+            className="pointer-events-none fixed z-40 rounded-lg border border-(--line) bg-(--surface) px-3 py-2 text-sm shadow-xl"
             style={{ left: hovered.x, top: hovered.y, transform: "translate(-50%, calc(-100% - 16px))" }}
           >
-            <span className="text-[#bdcdd7]">{expenses.states[hovered.state]} · {months[hovered.month]}</span>{" "}
+            <span className="text-(--ink-75)">{expenses.states[hovered.state]} · {months[hovered.month]}</span>{" "}
             <strong className="font-mono font-medium">{formatReais(hovered.value)}</strong>
           </div>
         )}
       </div>
 
-      <section className="border-t border-white/10 px-4 py-20 md:px-6" aria-labelledby="expense-bars-title">
+      <section className="border-t border-(--line) px-4 py-20 md:px-6" aria-labelledby="expense-bars-title">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1fr_1.6fr]">
           <div>
-            <h2 id="expense-bars-title" className="mb-4 text-3xl font-semibold text-white">Os dez estados com maior despesa</h2>
-            <p className="mb-6 text-[#c9d8e0]">O mesmo dado e o mesmo filtro, em uma leitura direta.</p>
+            <h2 id="expense-bars-title" className="mb-4 text-3xl font-semibold text-(--ink)">Os dez estados com maior despesa</h2>
+            <p className="mb-6 text-(--ink-80)">O mesmo dado e o mesmo filtro, em uma leitura direta.</p>
             <GroupFilterControl value={filter} onChange={setFilter} />
-            <p className="mt-8 text-sm leading-relaxed text-[#a2b8c6]">
+            <p className="mt-8 text-sm leading-relaxed text-(--ink-75)">
               Fonte: <a className="underline underline-offset-4" href="https://dadosabertos.camara.leg.br/">Dados Abertos da Câmara dos Deputados</a>, arquivo de {expenses.updatedAt.split("-").reverse().join("/")}. Valores líquidos, com estornos descontados e sem as lideranças partidárias. Os meses recentes ainda podem receber lançamentos.
             </p>
           </div>
