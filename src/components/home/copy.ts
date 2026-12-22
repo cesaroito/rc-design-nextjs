@@ -31,7 +31,10 @@ export const clients: { name: string; url: string; work: Localized }[] = [
   {
     name: "Área Comunicação",
     url: "https://areacom.com.br",
-    work: { pt: "Automação de processos internos da agência.", en: "Automation of the agency's internal processes." },
+    work: {
+      pt: "Automações internas que agilizam os processos da agência e o atendimento aos clientes dela.",
+      en: "Internal automations that speed up the agency's processes and its client service.",
+    },
   },
   {
     name: "Volpe Capital",
