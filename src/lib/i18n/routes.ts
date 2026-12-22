@@ -16,5 +16,5 @@ export function localizedPath(href: string, locale: Locale): string {
   if (path.startsWith("/projetos/")) return path.replace("/projetos/", "/en/work/") + suffix;
   return (routes[path] ?? path) + suffix;
 }
-export const englishCaseSlugs = ["arcadepulse", "cuidodevoce", "deolhoemvoce", "block-surge", "moon-tracking", "area-comunicacao", "volpe-capital", "muzicrave"];
+export const englishCaseSlugs = ["arcadepulse", "cuidodevoce", "deolhoemvoce", "block-surge", "moon-tracking", "area-comunicacao", "volpe-capital"];
 export function hasEnglishPage(path: string) { return !!routes[path] || path.startsWith("/blog/") || englishCaseSlugs.some(slug => path === `/projetos/${slug}`); }
