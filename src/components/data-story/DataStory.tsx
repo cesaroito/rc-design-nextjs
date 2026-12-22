@@ -43,9 +43,9 @@ interface PanelProps {
 function Panel({ id, eyebrow, title, text, main, children }: PanelProps) {
   const Heading = main ? "h1" : "h2";
   // No celular a nuvem ocupa a tela toda e precisa de um fundo sob o texto.
-  const veil = main ? "max-lg:bg-linear-to-t max-lg:from-(--story-bg) max-lg:via-(--story-bg)/85 max-lg:via-60% max-lg:to-75%" : "";
+  const veil = main ? "max-lg:bg-linear-to-t max-lg:from-(--page-bg) max-lg:via-(--page-bg)/85 max-lg:via-60% max-lg:to-75%" : "";
   return (
-    <div id={id} className={`container-rc flex min-h-[calc(100svh-4rem)] scroll-mt-16 items-end pb-14 lg:items-center lg:pb-0 ${veil}`}>
+    <div id={id} className={`container-rc flex min-h-[calc(100svh-4rem)] items-end pb-14 lg:items-center lg:pb-0 ${veil}`}>
       <div className="pointer-events-auto max-w-lg lg:max-w-[38vw] xl:max-w-lg">
         <p className="mb-4 font-mono text-sm text-(--story-eyebrow)">{eyebrow}</p>
         <Heading className="mb-5 text-4xl font-semibold leading-[1.05] tracking-tight text-balance md:text-6xl lg:text-5xl xl:text-6xl">{title}</Heading>
@@ -124,7 +124,7 @@ export function DataStory({ cases, contact, locale = "pt" }: DataStoryProps) {
   return (
     <div
       ref={track}
-      className="relative touch-pan-y bg-(--story-bg) text-(--ink)"
+      className="relative touch-pan-y bg-(--page-bg) text-(--ink)"
       onPointerDown={(event) => { dragStart.current = event.clientX; }}
       onPointerMove={handleDrag}
       onPointerUp={() => { dragStart.current = null; }}
@@ -151,7 +151,7 @@ export function DataStory({ cases, contact, locale = "pt" }: DataStoryProps) {
             </SceneBoundary>
           </div>
         )}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-t from-(--story-bg) via-(--story-bg)/70 via-40% to-60% lg:bg-linear-to-r lg:from-(--story-bg) lg:via-(--story-bg)/70 lg:via-35% lg:to-55%" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-t from-(--page-bg) via-(--page-bg)/70 via-40% to-60% lg:bg-linear-to-r lg:from-(--page-bg) lg:via-(--page-bg)/70 lg:via-35% lg:to-55%" />
       </div>
 
       <div className="pointer-events-none relative -mt-[calc(100svh-4rem)]">
@@ -180,7 +180,7 @@ export function DataStory({ cases, contact, locale = "pt" }: DataStoryProps) {
             <GroupFilterControl value={filter} onChange={setFilter} locale={locale} />
           </Panel>
 
-          <section className="pointer-events-auto border-y border-(--line) bg-(--story-bg) py-20" aria-labelledby="expense-bars-title">
+          <section className="pointer-events-auto border-y border-(--line) bg-(--page-bg) py-20" aria-labelledby="expense-bars-title">
             <div className="container-rc grid gap-10 lg:grid-cols-[1fr_1.6fr]">
               <div>
                 <h2 id="expense-bars-title" className="mb-4 text-3xl font-semibold">{copy.bars.title}</h2>

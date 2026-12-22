@@ -32,7 +32,7 @@ export async function ContactPanel({ locale }: { locale: Locale }) {
             {copy.contactButton} <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
           {hasWhatsApp && (
-            <a href={whatsappUrl(phone, translate(message, locale))} target="_blank" rel="noopener noreferrer" className={`${buttonClass} border border-(--ink)/25 bg-(--story-bg)/70 hover:border-(--ink)/50`}>
+            <a href={whatsappUrl(phone, translate(message, locale))} target="_blank" rel="noopener noreferrer" className={`${buttonClass} border border-(--ink)/25 bg-(--page-bg)/70 hover:border-(--ink)/50`}>
               <MessageCircle className="size-5" aria-hidden="true" /> {copy.whatsapp}
             </a>
           )}

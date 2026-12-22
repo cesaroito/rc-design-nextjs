@@ -29,7 +29,7 @@ function createLabels(locale: Locale): SceneLabel[] {
       text: name[locale],
       position: [x, index === 0 ? y : y + Math.sign(y) * (radius + 0.28), z],
       stage: STAGES.software,
-      className: index === 0 ? "rounded-full bg-(--story-bg)/85 px-4 py-2 text-base font-semibold text-(--ink)" : "text-sm text-(--ink-85)",
+      className: index === 0 ? "rounded-full bg-(--page-bg)/85 px-4 py-2 text-base font-semibold text-(--ink)" : "text-sm text-(--ink-85)",
     })),
     ...months[locale].map((text, month): SceneLabel => {
       const [x, y, z] = columnPosition(lastState, month);

@@ -56,8 +56,8 @@ export function Header({ settings, locale = "pt" }: HeaderProps & LocaleProps) {
         return () => window.removeEventListener("resize", onResize);
     }, []);
     return (<header className={cn("sticky top-0 z-50 w-full transition-all duration-300", scrolled
-            ? "bg-(--surface)/95 backdrop-blur-sm border-b border-(--line) shadow-sm"
-            : "bg-(--surface) border-b border-(--line)")}>
+            ? "bg-(--page-bg)/90 backdrop-blur-sm border-b border-(--line)"
+            : "bg-(--page-bg) border-b border-(--line)")}>
       <div className="container-rc">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}

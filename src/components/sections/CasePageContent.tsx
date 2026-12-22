@@ -1,197 +1,174 @@
-import { localizeView } from "@/lib/i18n/view";
-import type { LocaleProps } from "@/lib/i18n/routes";
-import { PortableText, PortableTextBlock } from "@portabletext/react";
+import { ViewTransition, type ReactNode } from "react";
+import { PortableText, type PortableTextBlock } from "@portabletext/react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
-import { Badge } from "@/components/ui/Badge";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { DotScene } from "@/components/dots/DotScene";
+import { ClosingCta } from "@/components/layout/ClosingCta";
+import { tagLabelsFor } from "@/components/projects/tags";
+import { card, eyebrow, lead, primaryButton, secondaryButton, sectionHeading, textLink } from "@/components/ui/styles";
+import { coverOf, type SanityImage } from "@/lib/catalog/covers";
 import { isExternalUrl } from "@/lib/catalog/products";
-interface Result {
-    metric: string;
-    value: string;
-    description?: string;
+import type { LocaleProps } from "@/lib/i18n/routes";
+import { translate } from "@/lib/i18n/translate";
+import { localizeView } from "@/lib/i18n/view";
+
+export interface CaseProject {
+  _id: string;
+  title: string;
+  slug: { current: string };
+  client?: string;
+  tagline: string;
+  summary?: string;
+  solutionHeading?: string;
+  liveLinkLabel?: string;
+  contactLinkLabel?: string;
+  tags?: string[];
+  techStack?: string[];
+  liveUrl?: string;
+  appStoreUrl?: string;
+  googlePlayUrl?: string;
+  challenge?: PortableTextBlock[];
+  solution?: PortableTextBlock[];
+  results?: { metric: string; value: string; description?: string }[];
+  heroImage?: SanityImage;
+  screenshots?: SanityImage[];
+  services?: { _id: string; title: string }[];
+  testimonial?: { quote: string; authorName: string; authorRole?: string; company?: string };
 }
-interface Project {
-    _id: string;
-    title: string;
-    slug: {
-        current: string;
-    };
-    client?: string;
-    tagline: string;
-    summary?: string;
-    solutionHeading?: string;
-    liveLinkLabel?: string;
-    contactLinkLabel?: string;
-    brandColor?: string;
-    tags?: string[];
-    techStack?: string[];
-    liveUrl?: string;
-    appStoreUrl?: string;
-    googlePlayUrl?: string;
-    challenge?: unknown[];
-    solution?: unknown[];
-    results?: Result[];
-    heroImage?: {
-        asset: {
-            url: string;
-        };
-        alt?: string;
-    };
-    screenshots?: {
-        asset: {
-            url: string;
-        };
-        alt?: string;
-        caption?: string;
-    }[];
-    services?: {
-        _id: string;
-        title: string;
-        slug: {
-            current: string;
-        };
-    }[];
-    testimonial?: {
-        quote: string;
-        authorName: string;
-        authorRole?: string;
-        company?: string;
-    };
+
+// Título fixo de um lado, conteúdo do outro.
+function Chapter({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-title`} className="grid scroll-mt-8 gap-6 border-t border-(--line) py-12 md:py-16 lg:grid-cols-[1fr_1.8fr] lg:gap-12">
+      <h2 id={`${id}-title`} className={`${sectionHeading} lg:sticky lg:top-24 lg:self-start`}>{title}</h2>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
 }
-interface CasePageContentProps {
-    project: Project;
-}
-const tagLabels: Record<string, string> = {
-    "analise-dados": "Análise de dados",
-    ia: "IA",
-    painel: "Painel",
-    games: "Games",
-    whatsapp: "WhatsApp",
-    gov: "Gov",
-    b2b: "B2B",
-    saas: "SaaS",
-};
-export function CasePageContent({ project, locale = "pt" }: CasePageContentProps & LocaleProps) {
-    const brandColor = project.brandColor ?? "#00708C";
-    const screenshots = project.screenshots?.filter(item => item?.asset?.url) ?? [];
-    const sections = [
-        ...(project.challenge?.length ? [{ id: "desafio", label: "Desafio" }] : []),
-        ...(project.solution?.length ? [{ id: "solucao", label: "Solução" }] : []),
-        ...(screenshots.length ? [{ id: "imagens", label: "Imagens" }] : []),
-        ...(project.results?.length ? [{ id: "resultados", label: "Resultados" }] : []),
-    ];
-    const linkClass = "inline-flex items-center gap-2 rounded-xl px-5 py-3 border border-[#00708C]/30 text-(--accent) font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00708C] hover:bg-[#00708C]/5";
-    return localizeView((<div>
-      {/* Hero */}
-      <div className="relative px-4 md:px-6 py-16 md:py-24 border-b border-(--line)" style={{
-            background: `linear-gradient(135deg, ${brandColor}12, ${brandColor}04, var(--page-bg))`,
-        }}>
-        <div className="max-w-7xl mx-auto">
-          {/* Breadcrumb */}
-          <Link href="/projetos" className="inline-flex items-center gap-2 text-sm text-[color:var(--ink-50)] hover:text-(--accent) transition-colors mb-8 font-(family-name:--font-dm-sans)">
-            <ArrowLeft className="w-4 h-4"/>
-            Voltar aos projetos
+
+const proseClass = "prose prose-lg max-w-none text-(--ink-80)";
+
+export function CasePageContent({ project, locale = "pt" }: { project: CaseProject } & LocaleProps) {
+  const { slug, testimonial } = project;
+  // O Sanity devolve null nos campos vazios.
+  const results = project.results ?? [];
+  const techStack = project.techStack ?? [];
+  const services = project.services ?? [];
+  const cover = coverOf(slug.current, project);
+  const gallery = (project.screenshots ?? []).filter((image) => image.asset?.url && image.asset.url !== cover?.url);
+  const tagLabels = tagLabelsFor(locale);
+  const [name, ...description] = translate(project.title, locale).split(": ");
+  const stores = [
+    { url: project.appStoreUrl, label: "Baixar na App Store" },
+    { url: project.googlePlayUrl, label: "Baixar no Google Play" },
+  ].filter(({ url }) => url);
+
+  return localizeView((
+    <>
+      <section className="relative overflow-hidden bg-(--page-bg)">
+        <div className="absolute inset-x-0 bottom-0 h-[26rem]"><DotScene formation="surface" fullWidth /></div>
+        <div className="container-rc relative pt-10 md:pt-14">
+          <Link href="/projetos" className={`mb-8 ${textLink}`}>
+            <ArrowLeft className="size-4" aria-hidden="true" /> Voltar aos projetos
           </Link>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
-            {/* Esquerda */}
+          <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:gap-16">
             <div>
-              {/* Tags */}
-              {project.tags && project.tags.length > 0 && (<div className="flex flex-wrap gap-2 mb-6">
-                  {project.tags.map((tag) => (<Badge key={tag} variant="teal">
-                      {tagLabels[tag] ?? tag}
-                    </Badge>))}
-                </div>)}
-
-              {/* Título */}
-              <h1 className="font-(family-name:--font-plus-jakarta) font-semibold text-(--ink) text-3xl md:text-5xl leading-tight mb-4">
-                {project.title}
+              {!!project.tags?.length && <p className={`mb-4 ${eyebrow}`}>{project.tags.map((tag) => tagLabels[tag] ?? tag).join(" · ")}</p>}
+              <h1 className="font-semibold tracking-tight text-balance">
+                <span className="block text-4xl leading-[1.05] md:text-6xl">{name}</span>
+                {description.length > 0 && <span className="mt-4 block text-xl first-letter:uppercase leading-snug text-(--ink-80) md:text-2xl">{description.join(": ")}</span>}
               </h1>
-
-              {/* Cliente */}
-              {project.client && (<div className="text-sm text-[color:var(--ink-50)] mb-4 font-(family-name:--font-dm-sans)">
-                  Cliente:{" "}
-                  <span className="font-medium text-(--ink)">
-                    {project.client}
-                  </span>
-                </div>)}
-
-              {/* Tagline */}
-              <p className="text-lg text-[color:var(--ink-65)] leading-relaxed mb-8 font-(family-name:--font-dm-sans)">
-                {project.summary || project.tagline}
-              </p>
-
-              {/* CTAs */}
-              <div className="flex flex-wrap gap-3">
-                {project.liveUrl && isExternalUrl(project.liveUrl) ? (<a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3 bg-linear-to-br from-[#00708C] to-[#012C40] text-white text-sm font-semibold rounded-xl hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00708C] transition-shadow font-(family-name:--font-dm-sans)">
-                    {project.liveLinkLabel || "Ver projeto ao vivo"}
-                    <ExternalLink className="w-4 h-4"/>
-                  </a>) : null}
-                {project.appStoreUrl ? <a href={project.appStoreUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3 bg-[#012C40] text-white text-sm font-semibold rounded-xl hover:bg-[#00708C] transition-colors">Baixar na App Store <ExternalLink className="w-4 h-4"/></a> : null}
-                {project.googlePlayUrl ? <a href={project.googlePlayUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3 bg-[#012C40] text-white text-sm font-semibold rounded-xl hover:bg-[#00708C] transition-colors">Baixar no Google Play <ExternalLink className="w-4 h-4"/></a> : null}
-                <Link href="/contato" className={linkClass}>{project.contactLinkLabel || "Conte seu desafio"}</Link>
+            </div>
+            <div>
+              <p className={lead}>{project.summary || project.tagline}</p>
+              {project.client && <p className="mt-4 text-(--ink-75)">Cliente: <strong className="font-semibold text-(--ink)">{project.client}</strong></p>}
+              <div className="mt-6 flex flex-wrap gap-3">
+                {project.liveUrl && isExternalUrl(project.liveUrl) && (
+                  <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className={primaryButton}>
+                    {project.liveLinkLabel || "Ver projeto ao vivo"} <ArrowUpRight className="size-4" aria-hidden="true" />
+                  </a>
+                )}
+                {stores.map(({ url, label }) => (
+                  <a key={label} href={url} target="_blank" rel="noopener noreferrer" className={secondaryButton}>
+                    {label} <ArrowUpRight className="size-4" aria-hidden="true" />
+                  </a>
+                ))}
+                <Link href="/contato" className={`${secondaryButton} bg-(--page-bg)`}>{project.contactLinkLabel || "Conte seu desafio"}</Link>
               </div>
             </div>
-
-            {/* Direita — imagem */}
-            <div className="relative w-full aspect-4/3 rounded-2xl overflow-hidden shadow-2xl" style={{
-            background: `linear-gradient(135deg, ${brandColor}20, ${brandColor}08)`,
-        }}>
-              {project.heroImage?.asset?.url ? (<Image src={project.heroImage.asset.url} alt={project.heroImage.alt ?? project.title} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-contain"/>) : (<div className="w-full h-full flex items-center justify-center">
-                  <div className="w-24 h-24 rounded-3xl flex items-center justify-center shadow-2xl" style={{
-                background: `linear-gradient(135deg, ${brandColor}, #012C40)`,
-            }}>
-                    <span className="text-white font-bold text-4xl font-(family-name:--font-plus-jakarta)">
-                      {project.title.charAt(0)}
-                    </span>
-                  </div>
-                </div>)}
-            </div>
           </div>
+
+          {cover && (
+            <div className="case-stage mt-12 md:mt-16">
+              <ViewTransition name={`cover-${slug.current}`} share="morph" default="none">
+                <div className="case-screen relative aspect-video overflow-hidden rounded-t-2xl border border-b-0 border-(--line) bg-(--surface-alt) shadow-2xl">
+                  <Image src={cover.url} alt={cover.alt} fill priority sizes="(min-width: 1280px) 1152px, 100vw" className="object-cover object-top" />
+                </div>
+              </ViewTransition>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <div className="relative border-t border-(--line) bg-(--page-bg)">
+        <div className="container-rc py-4 md:py-8 [&>section:first-child]:border-t-0">
+          {!!project.challenge?.length && <Chapter id="desafio" title="O desafio"><div className={proseClass}><PortableText value={project.challenge} /></div></Chapter>}
+          {!!project.solution?.length && (
+            <Chapter id="solucao" title={project.solutionHeading || "A solução"}>
+              <div className={proseClass}><PortableText value={project.solution} /></div>
+            </Chapter>
+          )}
+
+          {gallery.length > 0 && (
+            <section id="imagens" aria-labelledby="imagens-title" className="scroll-mt-8 border-t border-(--line) py-12 md:py-16">
+              <h2 id="imagens-title" className={`mb-8 ${sectionHeading}`}>O projeto em imagens</h2>
+              <div className="grid gap-6 md:grid-cols-2">
+                {gallery.map(({ asset, alt, caption }, index) => {
+                  const wide = gallery.length % 2 === 1 && index === 0;
+                  return (
+                    <figure key={asset!.url} className={wide ? "md:col-span-2" : ""}>
+                      <a href={asset!.url} target="_blank" rel="noopener noreferrer" aria-label={`Ampliar ${caption || alt || `imagem ${index + 1}`} (nova aba)`} className={`relative block aspect-video overflow-hidden transition-colors hover:border-(--accent) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--accent) ${card}`}>
+                        <Image src={asset!.url!} alt={alt ?? caption ?? `Tela do projeto ${name}`} fill sizes={wide ? "(min-width: 1280px) 1152px, 100vw" : "(min-width: 768px) 50vw, 100vw"} className="object-cover object-top" />
+                      </a>
+                      {caption && <figcaption className="mt-3 text-sm leading-relaxed text-(--ink-75)">{caption}</figcaption>}
+                    </figure>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {results.length > 0 && (
+            <Chapter id="resultados" title="Resultados">
+              <dl className="grid gap-8 sm:grid-cols-2">
+                {results.map(({ metric, value, description: detail }) => (
+                  <div key={metric}>
+                    <dt className="font-semibold">{metric}</dt>
+                    <dd className="mt-2"><span className="block text-4xl font-semibold text-(--accent)">{value}</span>{detail && <span className="mt-2 block text-(--ink-80)">{detail}</span>}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Chapter>
+          )}
+          {techStack.length > 0 && <Chapter id="tecnologias" title="Tecnologias utilizadas"><p className={lead}>{techStack.join(" · ")}</p></Chapter>}
+          {services.length > 0 && <Chapter id="servicos" title="Serviços aplicados"><p className={lead}>{services.map(({ title }) => translate(title, locale)).join(" · ")}</p></Chapter>}
+          {testimonial?.quote && (
+            <figure className="border-t border-(--line) py-12 md:py-16">
+              <blockquote className="max-w-4xl text-2xl leading-snug font-semibold text-balance md:text-3xl">{testimonial.quote}</blockquote>
+              <figcaption className="mt-6 text-(--ink-80)">{[testimonial.authorName, testimonial.authorRole, testimonial.company].filter(Boolean).join(" · ")}</figcaption>
+            </figure>
+          )}
         </div>
       </div>
 
-      {sections.length > 0 && (<nav aria-label="Seções do case" className="border-b border-[#00708C]/10 bg-(--surface)">
-          <div className="max-w-7xl mx-auto px-4 md:px-6 py-5 flex flex-wrap gap-4">
-            {sections.map(section => <a key={section.id} href={`#${section.id}`} className={linkClass}>{section.label}</a>)}
-          </div>
-        </nav>)}
-      <div className="max-w-7xl mx-auto px-4 md:px-6 py-12 space-y-16">
-        {project.challenge && project.challenge.length > 0 && (<section id="desafio" aria-labelledby="challenge-title" className="scroll-mt-24 max-w-3xl">
-            <h2 id="challenge-title" className="text-2xl md:text-3xl font-semibold text-(--ink) mb-6">O desafio</h2>
-            <div className="prose prose-lg max-w-none text-(--ink)/80"><PortableText value={project.challenge as PortableTextBlock[]}/></div>
-          </section>)}
-        {project.solution && project.solution.length > 0 && (<section id="solucao" aria-labelledby="solution-title" className="scroll-mt-24 max-w-3xl">
-            <h2 id="solution-title" className="text-2xl md:text-3xl font-semibold text-(--ink) mb-6">{project.solutionHeading || "A solução"}</h2>
-            <div className="prose prose-lg max-w-none text-(--ink)/80"><PortableText value={project.solution as PortableTextBlock[]}/></div>
-          </section>)}
-        {screenshots.length > 0 && (<section id="imagens" aria-labelledby="screenshots-title" className="scroll-mt-24">
-            <h2 id="screenshots-title" className="text-2xl md:text-3xl font-semibold text-(--ink) mb-4">O projeto em imagens</h2>
-            <p className="text-(--ink)/80 mb-6">Abra uma imagem para ver os detalhes em outra aba.</p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {screenshots.map((screenshot, index) => (<figure key={index}>
-                  <a href={screenshot.asset.url} target="_blank" rel="noopener noreferrer" className="block relative aspect-4/3 rounded-xl overflow-hidden border border-[#00708C]/20 bg-(--page-bg) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00708C]" aria-label={`Ampliar ${screenshot.caption || screenshot.alt || `imagem ${index + 1}`} (nova aba)`}>
-                    <Image src={screenshot.asset.url} alt={screenshot.alt ?? screenshot.caption ?? `Tela do projeto ${project.title}`} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-contain"/>
-                  </a>
-                  {screenshot.caption && <figcaption className="mt-3 text-sm text-(--ink)/80">{screenshot.caption}</figcaption>}
-                </figure>))}
-            </div>
-          </section>)}
-        {!!project.results?.length && (<section id="resultados" aria-labelledby="results-title" className="scroll-mt-24">
-            <h2 id="results-title" className="text-2xl md:text-3xl font-semibold text-(--ink) mb-6">Resultados</h2>
-            <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {project.results.map((result, index) => <div key={index} className="rounded-xl bg-(--page-bg) border border-[#00708C]/15 p-6"><dt className="font-semibold text-(--ink)">{result.metric}</dt><dd className="mt-3"><p className="text-3xl font-semibold text-(--accent)">{result.value}</p>{result.description && <p className="mt-3 text-(--ink)/80">{result.description}</p>}</dd></div>)}
-            </dl>
-          </section>)}
-        {!!project.techStack?.length && <section aria-labelledby="stack-title"><h2 id="stack-title" className="text-2xl font-semibold text-(--ink) mb-6">Tecnologias utilizadas</h2><ul className="flex flex-wrap gap-3">{project.techStack.map(tech => <li key={tech} className="rounded-lg border border-[#00708C]/20 px-4 py-2 text-(--accent)">{tech}</li>)}</ul></section>}
-        {!!project.services?.length && <section aria-labelledby="related-services"><h2 id="related-services" className="text-2xl font-semibold text-(--ink) mb-6">Serviços aplicados</h2><div className="flex flex-wrap gap-3">{project.services.map(service => <Link key={service._id} href="/servicos" className={linkClass}>{service.title}</Link>)}</div></section>}
-        {project.testimonial?.quote && <figure className="rounded-2xl bg-(--page-bg) border-l-4 border-[#00708C] p-6"><blockquote className="text-lg text-(--ink) leading-relaxed">{project.testimonial.quote}</blockquote><figcaption className="mt-4 text-(--ink)/80">{[project.testimonial.authorName, project.testimonial.authorRole, project.testimonial.company].filter(Boolean).join(" · ")}</figcaption></figure>}
-        <section className="border-t border-[#00708C]/15 pt-10" aria-labelledby="case-contact">
-          <h2 id="case-contact" className="text-2xl font-semibold text-(--ink) mb-4">Como isso se conecta ao seu desafio?</h2>
-          <p className="text-(--ink)/80 max-w-2xl mb-6">Conte o contexto da sua operação para conversarmos sobre o escopo e os próximos passos de um projeto.</p>
-          <div className="flex flex-wrap gap-4"><Link href="/contato" className={linkClass}>{project.contactLinkLabel || "Falar com a equipe"} <ArrowRight className="w-4 h-4" aria-hidden="true"/></Link><Link href="/projetos" className={linkClass}>Ver mais projetos</Link></div>
-        </section>
-      </div>
-    </div>), locale);
+      <ClosingCta
+        locale={locale}
+        title="Como isso se conecta ao seu desafio?"
+        text="Conte o contexto da sua operação para conversarmos sobre o escopo e os próximos passos de um projeto."
+        button={project.contactLinkLabel || "Falar com a equipe"}
+        secondary={{ href: "/projetos", label: "Ver mais projetos" }}
+      />
+    </>
+  ), locale);
 }

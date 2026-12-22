@@ -53,7 +53,7 @@ export function Footer({ settings, products = [], locale = "pt" }: FooterProps &
     const linkedin = settings?.social?.linkedin;
     const github = settings?.social?.github;
     const instagram = settings?.social?.instagram;
-    return localizeView((<footer className="bg-[#012C40] text-white">
+    return localizeView((<footer className="border-t border-(--line) bg-[#06151e] text-white">
       {/* Corpo principal */}
       <div className="container-rc py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
@@ -72,47 +72,47 @@ export function Footer({ settings, products = [], locale = "pt" }: FooterProps &
                 </>)}
             </Link>
 
-            <p className="text-sm text-white/75 leading-relaxed mb-4 font-(family-name:--font-dm-sans)">
+            <p className="text-sm text-white/75 leading-relaxed mb-4">
               Software sob medida, dados e automação para operações complexas.
               Conheça nossos serviços, produtos e cases.
             </p>
 
             {/* Contato */}
             <div className="flex flex-col gap-2 mb-4">
-              {email && (<a href={`mailto:${email}`} className="text-xs text-white/75 hover:text-white transition-colors font-(family-name:--font-dm-sans)">
+              {email && (<a href={`mailto:${email}`} className="text-sm text-white/75 hover:text-white transition-colors">
                   {email}
                 </a>)}
-              {whatsapp && (<a href={whatsappUrl(whatsapp, translate(wpMessage, locale))} target="_blank" rel="noopener noreferrer" className="text-xs text-white/75 hover:text-white transition-colors font-(family-name:--font-dm-sans)">
+              {whatsapp && (<a href={whatsappUrl(whatsapp, translate(wpMessage, locale))} target="_blank" rel="noopener noreferrer" className="text-sm text-white/75 hover:text-white transition-colors">
                   WhatsApp
                 </a>)}
             </div>
 
             {/* Redes sociais */}
             <div className="flex gap-3">
-              {linkedin && (<a href={linkedin} target="_blank" rel="noopener noreferrer" className="text-xs text-white/70 hover:text-white transition-colors font-(family-name:--font-dm-sans)">
+              {linkedin && (<a href={linkedin} target="_blank" rel="noopener noreferrer" className="text-sm text-white/75 hover:text-white transition-colors">
                   LinkedIn
                 </a>)}
-              {github && (<a href={github} target="_blank" rel="noopener noreferrer" className="text-xs text-white/70 hover:text-white transition-colors font-(family-name:--font-dm-sans)">
+              {github && (<a href={github} target="_blank" rel="noopener noreferrer" className="text-sm text-white/75 hover:text-white transition-colors">
                   GitHub
                 </a>)}
-              {instagram && (<a href={instagram} target="_blank" rel="noopener noreferrer" className="text-xs text-white/70 hover:text-white transition-colors font-(family-name:--font-dm-sans)">
+              {instagram && (<a href={instagram} target="_blank" rel="noopener noreferrer" className="text-sm text-white/75 hover:text-white transition-colors">
                   Instagram
                 </a>)}
             </div>
 
-            <p className="text-xs text-white/70 mt-4 font-(family-name:--font-dm-sans)">
+            <p className="text-sm text-white/75 mt-4">
               {city}
             </p>
           </div>
 
           {/* Serviços */}
           <div>
-            <h3 className="text-xs font-semibold text-white/70 uppercase tracking-widest mb-4 font-(family-name:--font-dm-sans)">
+            <h2 className="mb-4 font-mono text-sm font-normal text-[#87deb3]">
               Serviços
-            </h3>
+            </h2>
             <ul className="flex flex-col gap-2.5">
               {links.servicos.map((link) => (<li key={link.label}>
-                  <Link href={link.href} className="text-sm text-white/70 hover:text-white transition-colors font-(family-name:--font-dm-sans)">
+                  <Link href={link.href} className="text-sm text-white/75 hover:text-white transition-colors">
                     {link.label}
                   </Link>
                 </li>))}
@@ -121,12 +121,12 @@ export function Footer({ settings, products = [], locale = "pt" }: FooterProps &
 
           {/* Produtos */}
           <div>
-            <h3 className="text-xs font-semibold text-white/70 uppercase tracking-widest mb-4 font-(family-name:--font-dm-sans)">
+            <h2 className="mb-4 font-mono text-sm font-normal text-[#87deb3]">
               Produtos
-            </h3>
+            </h2>
             <ul className="flex flex-col gap-2.5">
               {products.map((product) => (<li key={product._id}>
-                  <Link href={`/produtos#${productAnchor(product.slug.current)}`} className="text-sm text-white/70 hover:text-white transition-colors font-(family-name:--font-dm-sans)">
+                  <Link href={`/produtos#${productAnchor(product.slug.current)}`} className="text-sm text-white/75 hover:text-white transition-colors">
                     {product.title}
                   </Link>
                 </li>))}
@@ -135,12 +135,12 @@ export function Footer({ settings, products = [], locale = "pt" }: FooterProps &
 
           {/* Empresa */}
           <div>
-            <h3 className="text-xs font-semibold text-white/70 uppercase tracking-widest mb-4 font-(family-name:--font-dm-sans)">
+            <h2 className="mb-4 font-mono text-sm font-normal text-[#87deb3]">
               Empresa
-            </h3>
+            </h2>
             <ul className="flex flex-col gap-2.5">
               {links.empresa.map((link) => (<li key={link.label}>
-                  <Link href={link.href} className="text-sm text-white/70 hover:text-white transition-colors font-(family-name:--font-dm-sans)">
+                  <Link href={link.href} className="text-sm text-white/75 hover:text-white transition-colors">
                     {link.label}
                   </Link>
                 </li>))}
@@ -152,14 +152,14 @@ export function Footer({ settings, products = [], locale = "pt" }: FooterProps &
       {/* Rodapé inferior */}
       <div className="border-t border-white/10">
         <div className="container-rc py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-white/70 font-(family-name:--font-dm-sans)">
+          <p className="text-sm text-white/75">
             © {year} {siteTitle}. Todos os direitos reservados.
           </p>
           <div className="flex items-center gap-6">
-            <Link href="/privacidade" className="text-xs text-white/70 hover:text-white transition-colors font-(family-name:--font-dm-sans)">
+            <Link href="/privacidade" className="text-sm text-white/75 hover:text-white transition-colors">
               Privacidade
             </Link>
-            <Link href="/termos" className="text-xs text-white/70 hover:text-white transition-colors font-(family-name:--font-dm-sans)">
+            <Link href="/termos" className="text-sm text-white/75 hover:text-white transition-colors">
               Termos de uso
             </Link>
           </div>

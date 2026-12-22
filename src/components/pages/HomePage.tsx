@@ -17,7 +17,7 @@ export default function HomePage({ locale = "pt" }: LocaleProps) {
       locale={locale}
       cases={<>
         <CasesPanel locale={locale} />
-        <div className="pointer-events-auto"><HowWeStartSection locale={locale} containerClass="container-rc" /></div>
+        <div className="pointer-events-auto"><HowWeStartSection locale={locale} /></div>
       </>}
       contact={<ContactPanel locale={locale} />}
     />

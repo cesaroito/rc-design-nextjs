@@ -10,7 +10,7 @@ interface GroupFilterControlProps {
 const buttonClass = "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--accent)";
 const stateClass = (selected: boolean) => selected
   ? "border-(--accent) bg-(--accent)/15 text-(--ink)"
-  : "border-(--ink)/25 bg-(--story-bg)/70 text-(--ink-75) hover:border-(--ink)/50";
+  : "border-(--ink)/25 bg-(--page-bg)/70 text-(--ink-75) hover:border-(--ink)/50";
 
 // Filtro e legenda ao mesmo tempo.
 export function GroupFilterControl({ locale, value, onChange }: GroupFilterControlProps) {

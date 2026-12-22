@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { sanityFetch } from "@/lib/sanity/fetch";
 import { postBySlugQuery, postSlugsQuery } from "@/lib/sanity/queries";
-import { BlogPostClient } from "@/components/sections/BlogPostClient";
+import { BlogPostContent } from "@/components/sections/BlogPostContent";
 
 interface Props {
   locale?: Locale;
@@ -96,5 +96,5 @@ export default async function BlogPostPage({ params, locale = "pt" }: Props) {
     notFound();
   }
 
-  return <BlogPostClient post={post} locale={locale} />;
+  return <BlogPostContent post={post} locale={locale} />;
 }
