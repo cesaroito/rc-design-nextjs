@@ -1,4 +1,4 @@
-import { localizeView } from "@/lib/i18n/view";
+import { PageHero } from "@/components/layout/PageHero";
 import type { LocaleProps } from "@/lib/i18n/routes";
 import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
@@ -42,25 +42,16 @@ export default async function ServicosPage({ locale = "pt" }: LocaleProps = {}) 
         query: allServicesQuery,
         tags: ["services"],
     });
-    return localizeView((<>
-      {/* Hero da página */}
-      <div className="px-4 md:px-6 py-12 md:py-16 border-b border-(--line) bg-(--surface)">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-xs font-semibold text-(--accent) uppercase tracking-widest mb-3 font-(family-name:--font-dm-sans)">
-            O que fazemos
-          </div>
-          <h1 className="font-(family-name:--font-plus-jakarta) font-semibold text-(--ink) text-3xl md:text-5xl leading-tight mb-4">
-            Software, dados e automação
-            <br className="hidden md:block"/> para sua operação
-          </h1>
-          <p className="text-[color:var(--ink-65)] text-lg max-w-2xl font-(family-name:--font-dm-sans)">
-            Três frentes de trabalho para organizar processos, conectar informações
-            e construir uma primeira entrega com escopo definido.
-          </p>
-        </div>
-      </div>
-
-      {/* Ofertas e detalhes publicados no Sanity */}
-      <ServicesPageContent services={services ?? []} locale={locale}/>
-    </>), locale);
+    return (
+        <>
+            <PageHero
+                locale={locale}
+                formation="network"
+                eyebrow="O que fazemos"
+                title="Software, dados e automação para sua operação"
+                text="Três frentes de trabalho para organizar processos, conectar informações e construir uma primeira entrega com escopo definido."
+            />
+            <ServicesPageContent services={services ?? []} locale={locale}/>
+        </>
+    );
 }

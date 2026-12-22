@@ -1,63 +1,47 @@
-import { localizeView } from "@/lib/i18n/view";
+import { CardList } from "@/components/cards/CardList";
+import { ClosingCta } from "@/components/layout/ClosingCta";
+import { PageHero } from "@/components/layout/PageHero";
+import { projectCardLabel, toProjectCard, type CardSource } from "@/components/projects/card-data";
+import { tagLabelsFor } from "@/components/projects/tags";
+import { byFeaturedOrder } from "@/lib/catalog/covers";
 import type { LocaleProps } from "@/lib/i18n/routes";
 import { pageMetadata } from "@/lib/page-metadata";
-import type { Metadata } from "next";
 import { sanityFetch } from "@/lib/sanity/fetch";
 import { allProjectsQuery } from "@/lib/sanity/queries";
-import { ProjectsPageClient } from "@/components/sections/ProjectsPageClient";
-export const metadata: Metadata = pageMetadata({
-    title: "Projetos",
-    description: "Cases e portfólio da Rino.",
-    path: "/projetos",
+
+export const metadata = pageMetadata({
+  title: "Projetos",
+  description: "Cases e portfólio da Rino.",
+  path: "/projetos",
 });
-interface SanityProject {
-    _id: string;
-    title: string;
-    slug: {
-        current: string;
-    };
-    client?: string;
-    tagline: string;
-    brandColor?: string;
-    tags?: string[];
-    techStack?: string[];
-    liveUrl?: string;
-    heroImage?: {
-        asset: {
-            url: string;
-        };
-        alt?: string;
-    };
-    services?: {
-        _id: string;
-        title: string;
-        slug: {
-            current: string;
-        };
-    }[];
-}
-export default async function ProjetosPage({ locale = "pt" }: LocaleProps = {}) {
-    const projects = await sanityFetch<SanityProject[]>({
-        query: allProjectsQuery,
-        tags: ["projects"],
-        previewDrafts: true,
-    });
-    return localizeView((<>
-      <div className="px-4 md:px-6 py-12 md:py-16 border-b border-(--line) bg-(--surface)">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-xs font-semibold text-(--accent) uppercase tracking-widest mb-3 font-(family-name:--font-dm-sans)">
-            Cases & portfólio
-          </div>
-          <h1 className="font-(family-name:--font-plus-jakarta) font-semibold text-(--ink) text-3xl md:text-5xl leading-tight mb-4">
-            O que construímos
-            <br className="hidden md:block"/> e para quem
-          </h1>
-          <p className="text-[color:var(--ink-65)] text-lg max-w-2xl font-(family-name:--font-dm-sans)">
-            Cada projeto começa com escuta. Veja como transformamos desafios
-            reais em produtos que escalam.
-          </p>
-        </div>
-      </div>
-      <ProjectsPageClient projects={projects ?? []} locale={locale}/>
-    </>), locale);
+
+const listLabels = {
+  pt: { all: "Todos", filter: "Filtrar projetos por tipo", one: "projeto", many: "projetos" },
+  en: { all: "All", filter: "Filter projects by type", one: "project", many: "projects" },
+};
+
+export default async function ProjectsPage({ locale = "pt" }: LocaleProps) {
+  const projects = await sanityFetch<CardSource[]>({ query: allProjectsQuery, tags: ["projects"], previewDrafts: true });
+
+  return (
+    <>
+      <PageHero
+        locale={locale}
+        formation="tiles"
+        eyebrow="Cases e portfólio"
+        title="O que construímos e para quem"
+        text="Dados públicos, serviços municipais, automação e jogos. Abra um projeto para ver as telas, o desafio e a solução."
+      />
+      <CardList
+        items={byFeaturedOrder(projects ?? []).map((project) => toProjectCard(project, locale))}
+        labels={{ ...listLabels[locale], link: projectCardLabel[locale], tags: tagLabelsFor(locale) }}
+      />
+      <ClosingCta
+        locale={locale}
+        title="O próximo projeto pode ser o seu"
+        text="Conte como sua operação funciona hoje e o que precisa mudar. A primeira conversa serve para entender o problema."
+        secondary={{ href: "/servicos", label: "Conhecer os serviços" }}
+      />
+    </>
+  );
 }

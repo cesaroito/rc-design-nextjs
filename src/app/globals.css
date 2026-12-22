@@ -54,6 +54,7 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
+  scroll-padding-top: 4rem; /* altura do cabeçalho fixo */
   background-color: var(--color-bg);
   color: var(--color-text-primary);
 }
@@ -151,7 +152,7 @@ body {
 
 /* Shared semantic colors: light and dark use the same content and layout. */
 :root { color-scheme: light; --surface:#fff; --surface-alt:#edf3f5; --page-bg:#f8fafb; --ink:#012c40; --accent:#00708c; --line:rgba(0,112,140,.15); }
-:root[data-theme="dark"] { color-scheme:dark; --surface:#132430; --surface-alt:#1b3341; --page-bg:#0c1922; --ink:#edf5f9; --accent:#7ed6e8; --line:rgba(146,203,222,.24); --color-bg:var(--page-bg); --color-surface:var(--surface); --color-surface-alt:var(--surface-alt); --color-text-secondary:#bdcdd7; --color-text-muted:#a2b8c6; --color-border:var(--line); }
+:root[data-theme="dark"] { color-scheme:dark; --surface:#0c1f2b; --surface-alt:#16303e; --page-bg:#06151e; --ink:#edf5f9; --accent:#7ed6e8; --line:rgba(146,203,222,.24); --color-bg:var(--page-bg); --color-surface:var(--surface); --color-surface-alt:var(--surface-alt); --color-text-secondary:#bdcdd7; --color-text-muted:#a2b8c6; --color-border:var(--line); }
 :root { --ink-40:rgba(1,44,64,0.4); }
 :root[data-theme="dark"] { --ink-40:rgba(237,245,249,0.68); }
 :root { --ink-45:rgba(1,44,64,0.45); }
@@ -175,6 +176,48 @@ body {
 :root { --ink-90:rgba(1,44,64,0.9); }
 :root[data-theme="dark"] { --ink-90:rgba(237,245,249,0.9); }
 
+/* História de dados. As cores dos grupos foram validadas em cada fundo, inclusive para daltonismo. */
+:root {
+  --story-eyebrow: #1b7a56;
+  --story-poster: url(/data-story/mobile-light.avif);
+  --data-outreach: #c27310;
+  --data-transport: #1d6fd0;
+  --data-office: #1f9a6c;
+  --data-other: #71828d;
+  --particle-far: #8fbccb;
+  --particle-near: #00566e;
+  --particle-spark: #1f9a6c;
+}
+:root[data-theme="dark"] {
+  --story-eyebrow: #87deb3;
+  --story-poster: url(/data-story/mobile-dark.avif);
+  --data-outreach: #d98a20;
+  --data-transport: #2b8be6;
+  --data-office: #2fae7c;
+  --data-other: #8a9aa5;
+  --particle-far: #59a2b5;
+  --particle-near: #baecf5;
+  --particle-spark: #c1f0da;
+}
+
+/* A capa do cartão se transforma na capa da página de destino. */
+::view-transition-group(.morph) { animation-duration:450ms; animation-timing-function:cubic-bezier(.16,1,.3,1); }
+
+/* Tela do case em leve perspectiva, que se endireita conforme a página rola. */
+.case-stage { perspective:1600px; }
+.case-screen { transform-origin:50% 100%; }
+@supports (animation-timeline:scroll()) {
+  @media (prefers-reduced-motion:no-preference) {
+    .case-screen { animation:case-straighten linear both; animation-timeline:scroll(); animation-range:0 420px; }
+  }
+}
+@keyframes case-straighten { from { transform:rotateX(14deg) scale(.95); } to { transform:none; } }
+
+@media (min-width:1024px) {
+  :root { --story-poster:url(/data-story/desktop-light.avif); }
+  :root[data-theme="dark"] { --story-poster:url(/data-story/desktop-dark.avif); }
+}
+
 html,body { background-color:var(--page-bg); }
 .theme-logo-dark { display:none; }
 [data-theme="dark"] .theme-logo-light { display:none; }
@@ -182,4 +225,4 @@ html,body { background-color:var(--page-bg); }
 [data-theme="dark"] .prose { --tw-prose-body:var(--ink); --tw-prose-headings:var(--ink); --tw-prose-bold:var(--ink); --tw-prose-counters:var(--accent); --tw-prose-bullets:var(--accent); --tw-prose-links:var(--accent); }
 [data-theme="dark"] .bg-red-50 { background-color:#381e26; }
 [data-theme="dark"] .text-red-800 { color:#ffb7bf; }
-@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) { animation:none!important; } }

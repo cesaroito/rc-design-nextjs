@@ -37,17 +37,16 @@ export const allProjectsQuery = groq`
     _id, title, slug, client, tagline, featured,
     publishedAt, brandColor, tags, techStack, liveUrl, appStoreUrl, googlePlayUrl,
     heroImage { ${img} },
+    screenshots[]{ alt, asset->{ url } },
     services[]->{ _id, title, slug }
   }
 `;
 
-export const featuredProjectsQuery = groq`
-  *[_type == "project" && featured == true]
-  | order(publishedAt desc)[0...3]{
-    _id, title, slug, client, tagline,
-    brandColor, tags,
-    heroImage { ${img} },
-    services[]->{ _id, title, slug }
+export const homeCasesQuery = groq`
+  *[_type == "project" && slug.current in $slugs]{
+    title, slug, tagline, client, tags,
+    heroImage { alt, asset->{ url } },
+    screenshots[]{ alt, asset->{ url } }
   }
 `;
 
