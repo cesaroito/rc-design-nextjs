@@ -12,11 +12,12 @@ import { LabGuide } from "./LabGuide";
 import { LabLayout } from "./LabLayout";
 import { LabStage } from "./LabStage";
 import { MapTooltip } from "./MapTooltip";
+import { PlaceSelect } from "./PlaceSelect";
 import { populationCopy } from "./population-copy";
 import { PopulationPanel } from "./PopulationPanel";
-import type { HoveredPlace } from "./PopulationScene";
 import { ScaleLegend } from "./ScaleLegend";
 import { StateRanking } from "./StateRanking";
+import type { HoveredTower } from "./TowerPointer";
 import { usePlayback } from "./usePlayback";
 
 const PopulationScene = dynamic(() => import("./PopulationScene"), { ssr: false });
@@ -29,7 +30,6 @@ const [LOWEST_SHARE, HIGHEST_SHARE, SHARE_STEP] = [5, 100, 5];
 const ranking = rankByDensity();
 // Em escala logarítmica, como a cor do 3D: poucos estados concentram os valores altos.
 const flatLevels = stateProfiles.map(({ density }) => Math.log1p(density) / Math.log1p(ranking[0].value));
-const alphabetical = states.map(({ name }, state) => ({ name, state })).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
 const amazonas = states.findIndex(({ code }) => code === "AM");
 const halfOf = (scope: Scope) => territoryShare(populationRanks(scope), HALF / 100);
 const halves = { country: halfOf(null), amazonas: halfOf(amazonas) };
@@ -39,7 +39,7 @@ export function PopulationExplorer({ source, locale = "pt" }: { source: ReactNod
   const [percent, setPercent] = useState(HALF);
   const [scope, setScope] = useState<Scope>(null);
   const [enhanced, setEnhanced] = useState(false);
-  const [hovered, setHovered] = useState<HoveredPlace | null>(null);
+  const [hovered, setHovered] = useState<HoveredTower | null>(null);
   const [playing, setPlaying] = usePlayback(PLAY_INTERVAL, () => {
     const next = Math.min(percent + SHARE_STEP, HIGHEST_SHARE);
     setPercent(next);
@@ -91,17 +91,7 @@ export function PopulationExplorer({ source, locale = "pt" }: { source: ReactNod
         <Chip selected={!enhanced} onClick={() => setEnhanced(false)}>{copy.relief.proportional}</Chip>
         <Chip selected={enhanced} onClick={() => setEnhanced(true)}>{copy.relief.enhanced}</Chip>
       </Choices>
-      <label className="block text-sm text-(--ink-75)">
-        {copy.scope.label}
-        <select
-          value={scope ?? ""}
-          onChange={(event) => setScope(event.target.value === "" ? null : Number(event.target.value))}
-          className="mt-2 block h-11 w-full rounded-xl border border-(--ink)/25 bg-(--page-bg) px-3 text-base text-(--ink) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
-        >
-          <option value="">{copy.scope.country}</option>
-          {alphabetical.map(({ name, state }) => <option key={state} value={state}>{name}</option>)}
-        </select>
-      </label>
+      <PlaceSelect label={copy.scope.label} country={copy.scope.country} scope={scope} onChange={setScope} />
     </div>
   );
 
@@ -123,7 +113,7 @@ export function PopulationExplorer({ source, locale = "pt" }: { source: ReactNod
             flatMap={<FlatMap label={copy.mapLabel} levels={flatLevels} selection={[scope, null]} onSelect={toggleScope} />}
             onLeave={() => setHovered(null)}
             scene={(props) => (
-              <PopulationScene {...props} scope={scope} share={share} ranks={ranks} maximum={maximum} enhanced={enhanced} hovered={hovered?.hexagon ?? null} onHover={setHovered} onSelect={toggleScope} />
+              <PopulationScene {...props} scope={scope} share={share} ranks={ranks} maximum={maximum} enhanced={enhanced} hovered={hovered?.index ?? null} onHover={setHovered} onSelect={toggleScope} />
             )}
           />
         }
@@ -136,7 +126,7 @@ export function PopulationExplorer({ source, locale = "pt" }: { source: ReactNod
         {source}
       </div>
 
-      {hovered && <MapTooltip x={hovered.x} y={hovered.y} label={states[hexagons[hovered.hexagon].state].name} value={formatDensity(hexagons[hovered.hexagon].density, locale)} />}
+      {hovered && <MapTooltip x={hovered.x} y={hovered.y} label={states[hexagons[hovered.index].state].name} value={formatDensity(hexagons[hovered.index].density, locale)} />}
     </>
   );
 }

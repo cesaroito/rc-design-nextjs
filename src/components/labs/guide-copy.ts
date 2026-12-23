@@ -1,6 +1,6 @@
 import type { Locale } from "@/lib/i18n/routes";
 
-export type Figure = "height" | "bands" | "average" | "hexagon" | "share";
+export type Figure = "height" | "bands" | "average" | "hexagon" | "share" | "leaders";
 
 export interface GuideCopy {
   title: string;
@@ -122,6 +122,51 @@ export const populationGuide: Record<Locale, GuideCopy> = {
       "Density is the average of the block. A crowded district next to an empty area shows an intermediate value.",
       "The share of territory depends on block size: with smaller blocks it would be even smaller.",
       "The Census records where people live, not where they work or move during the day.",
+    ],
+  },
+};
+
+export const amendmentsGuide: Record<Locale, GuideCopy> = {
+  pt: {
+    ...labels.pt,
+    title: "Como ler este mapa",
+    text: "Emenda parlamentar é a parte do orçamento federal que deputados e senadores indicam para obras, serviços e compras. O mapa segue o dinheiro já pago até a cidade de quem o recebeu.",
+    reading: [
+      { figure: "height", title: "Uma torre, uma cidade", text: "Na altura proporcional, o dobro da altura é o dobro do valor. A opção Realçada aumenta os valores pequenos, para mostrar também as cidades que receberam menos." },
+      { figure: "average", title: "Total ou por habitante", text: "O total mostra onde está o volume. O valor por habitante divide a soma pela população e permite comparar uma capital com uma cidade pequena." },
+      { figure: "leaders", title: "As dez primeiras em laranja", text: "O destaque acompanha os filtros. Mude o ano, o lugar ou quem recebeu e o ranking é refeito na hora." },
+    ],
+    usesText: "Troque as emendas pelos pagamentos da empresa e o mapa vira uma ferramenta de gestão.",
+    uses: [
+      ["Compras", "Gasto por cidade do fornecedor", "Dependemos demais de uma região?"],
+      ["Vendas", "Receita por habitante", "Em que cidades pequenas vendemos bem?"],
+      ["Auditoria", "Pagamentos fora do padrão", "Que registro precisa ser conferido?"],
+    ],
+    care: [
+      "O valor aparece onde está quem recebeu, que nem sempre é onde o dinheiro foi usado. Os governos estaduais aparecem na capital, e o Distrito Federal, que não tem prefeitura, conta como governo estadual.",
+      "Receber mais não indica irregularidade nem melhor gestão. Obras, hospitais e o tamanho da população influenciam.",
+      "Em cidades muito pequenas, uma única obra já eleva o valor por habitante. Veja também o total.",
+    ],
+  },
+  en: {
+    ...labels.en,
+    title: "How to read this map",
+    text: "Parliamentary amendments are the part of Brazil's federal budget that members of Congress assign to works, services and purchases. The map follows the money already paid to the city of whoever received it.",
+    reading: [
+      { figure: "height", title: "One tower, one city", text: "With proportional height, twice as tall is twice the value. The Enhanced option raises small values, to show the cities that received less as well." },
+      { figure: "average", title: "Total or per resident", text: "The total shows where the volume is. The value per resident divides the sum by the population, so a state capital can be compared with a small city." },
+      { figure: "leaders", title: "The top ten in orange", text: "The highlight follows the filters. Change the year, the place or who received it and the ranking is redone instantly." },
+    ],
+    usesText: "Replace amendments with your company's payments and the map becomes a management tool.",
+    uses: [
+      ["Purchasing", "Spending by supplier's city", "Do we depend too much on one region?"],
+      ["Sales", "Revenue per resident", "In which small cities do we sell well?"],
+      ["Audit", "Payments outside the pattern", "Which record needs checking?"],
+    ],
+    care: [
+      "The value appears where the recipient is, which is not always where the money was used. State governments appear in the state capital, and the Federal District, which has no city hall, counts as a state government.",
+      "Receiving more does not mean wrongdoing or better management. Works, hospitals and population size all matter.",
+      "In very small cities, a single project already raises the value per resident. Check the total too.",
     ],
   },
 };

@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useRef, type RefObject } from "react";
-import { useFrame, type ThreeEvent } from "@react-three/fiber";
-import { Color, CylinderGeometry, InstancedBufferAttribute, InstancedBufferGeometry, LineBasicMaterial, MathUtils, Matrix4, Ray, ShaderMaterial, Vector3, type Group } from "three";
+import { useFrame } from "@react-three/fiber";
+import { Color, CylinderGeometry, InstancedBufferAttribute, InstancedBufferGeometry, LineBasicMaterial, MathUtils, ShaderMaterial, Vector3 } from "three";
 import { capitals, hexagonAt, hexagons, hexagonWidth, type Scope } from "@/lib/open-data/population";
 import { states } from "@/lib/open-data/states";
 import type { SceneProps } from "./LabStage";
 import { createOutline, MAP_SCALE } from "./map-geometry";
 import { MapCanvas, useThemeColors } from "./MapRig";
 import { hexagonFragmentShader, hexagonVertexShader } from "./shaders";
+import { TowerPointer, type HoveredTower } from "./TowerPointer";
 
 const MIN_HEIGHT = 0.03;
 const MAX_HEIGHT = 3.2;
@@ -16,13 +17,6 @@ const RELIEF_POWER = 0.4;
 // Espaço entre hexágonos vizinhos.
 const FILL = 0.9;
 const LABEL_COUNT = 6;
-const PICKING_STEP = 0.03;
-
-export interface HoveredPlace {
-  hexagon: number;
-  x: number;
-  y: number;
-}
 
 function createHexagons() {
   const prism = new CylinderGeometry(1, 1, 1, 6).rotateX(Math.PI / 2).translate(0, 0, 0.5).toNonIndexed();
@@ -69,12 +63,11 @@ interface PopulationProps {
   maximum: number;
   enhanced: boolean;
   hovered: number | null;
-  onHover: (hovered: HoveredPlace | null) => void;
+  onHover: (hovered: HoveredTower | null) => void;
   onSelect: (state: number) => void;
 }
 
 function PopulationMap({ scope, share, ranks, maximum, enhanced, hovered, anchors, onHover, onSelect }: PopulationProps & { anchors: RefObject<Vector3[]> }) {
-  const groupRef = useRef<Group>(null);
   const initialMaximum = useRef(maximum);
   const geometry = useMemo(() => createHexagons(), []);
   const materialRef = useRef<ShaderMaterial>(null);
@@ -128,43 +121,18 @@ function PopulationMap({ scope, share, ranks, maximum, enhanced, hovered, anchor
     capitals.forEach(({ hexagon }, index) => { anchors.current[index].z = heightAt(hexagon); });
   });
 
-  // As alturas só existem na placa de vídeo: percorre o raio do ponteiro até tocar a primeira torre.
-  function placeUnder({ ray }: ThreeEvent<PointerEvent | MouseEvent>) {
-    if (!groupRef.current) return;
-    const local = new Ray().copy(ray).applyMatrix4(new Matrix4().copy(groupRef.current.matrixWorld).invert());
-    const { origin, direction } = local;
-    if (direction.z >= 0) return;
-    const start = (MAX_HEIGHT + MIN_HEIGHT - origin.z) / direction.z;
-    const end = -origin.z / direction.z;
-    for (let distance = start; distance <= end; distance += PICKING_STEP) {
-      const hexagon = hexagonAt((origin.x + direction.x * distance) / MAP_SCALE, (origin.y + direction.y * distance) / MAP_SCALE);
-      if (hexagon !== undefined && heightAt(hexagon) >= origin.z + direction.z * distance) return hexagon;
-    }
-  }
-
-  function handleMove(event: ThreeEvent<PointerEvent>) {
-    if (event.pointerType !== "mouse") return;
-    const hexagon = placeUnder(event);
-    onHover(hexagon === undefined ? null : { hexagon, x: event.clientX, y: event.clientY });
-  }
-
-  function handleClick(event: ThreeEvent<MouseEvent>) {
-    // Um arraste para girar também termina em clique; delta é a distância percorrida.
-    const hexagon = event.delta < 6 ? placeUnder(event) : undefined;
-    if (hexagon !== undefined) onSelect(hexagons[hexagon].state);
+  function hexagonUnder(x: number, y: number, z: number) {
+    const hexagon = hexagonAt(x / MAP_SCALE, y / MAP_SCALE);
+    return hexagon !== undefined && heightAt(hexagon) >= z ? hexagon : undefined;
   }
 
   return (
-    <group ref={groupRef}>
+    <group>
       <mesh geometry={geometry} frustumCulled={false} raycast={() => null}>
         <primitive object={material} ref={materialRef} attach="material" />
       </mesh>
       {outlines.map((outline, state) => <lineSegments key={states[state].code} geometry={outline} material={outlineMaterial} raycast={() => null} />)}
-      {/* Área invisível que recebe o ponteiro no lugar das torres. */}
-      <mesh position-z={-0.05} onPointerMove={handleMove} onPointerOut={() => onHover(null)} onClick={handleClick}>
-        <planeGeometry args={[40, 40]} />
-        <meshBasicMaterial colorWrite={false} depthWrite={false} />
-      </mesh>
+      <TowerPointer maxHeight={MAX_HEIGHT + MIN_HEIGHT} towerAt={hexagonUnder} onHover={onHover} onSelect={(hexagon) => onSelect(hexagons[hexagon].state)} />
     </group>
   );
 }

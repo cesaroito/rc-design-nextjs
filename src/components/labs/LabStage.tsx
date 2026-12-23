@@ -74,7 +74,7 @@ export function LabStage({ initialView, locale, hint, legend, flatMap, scene, on
   const zoomBy = (factor: number) => { view.current.zoom = clamp(view.current.zoom * factor, ZOOM_LIMITS); };
 
   return (
-    <div id="lab-stage" className="scroll-mt-20 lg:absolute lg:top-0 lg:right-0 lg:left-80 lg:h-[max(36rem,calc(100svh-4rem))] xl:left-0 xl:h-full">
+    <div id="lab-stage" className="scroll-mt-20 lg:absolute lg:top-0 lg:right-0 lg:left-80 lg:h-[max(36rem,calc(100svh-4rem))] xl:left-0 xl:h-[max(44rem,calc(100svh-4rem))]">
       <div
         ref={stageRef}
         className="relative h-[min(100vw,70svh)] cursor-grab touch-pan-y select-none active:cursor-grabbing max-lg:-mx-4 lg:h-full"

@@ -42,6 +42,7 @@ const figures: Record<Figure, React.ReactNode> = {
   height: <><Tower x={64} height={32} color={LOW} /><Tower x={136} height={64} /></>,
   bands: <Tower x={100} height={72} bands={6} />,
   average: <><Tower x={48} height={70} color={LOW} /><path d="M88 74h20m-7-7 7 7-7 7" fill="none" stroke="var(--ink-75)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /><Tower x={148} height={24} color={ACCENT} /></>,
+  leaders: <>{[24, 62, 40, 52, 18].map((height, index) => <Tower key={height} x={32 + index * 34} height={height} color={height > 50 ? ACCENT : LOW} />)}</>,
   hexagon: honeycomb.map(({ key, x, y }) => <path key={key} d={hexagonPath(x, y, 13.5)} fill={key === "1-2" ? HIGH : LOW} />),
   share: honeycomb.map(({ key, x, y }) => <path key={key} d={hexagonPath(x, y, 13.5)} fill={["1-2", "1-3", "0-3"].includes(key) ? ACCENT : LOW} />),
 };

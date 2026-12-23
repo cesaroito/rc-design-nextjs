@@ -127,3 +127,42 @@ export const hexagonFragmentShader = /* glsl */ `
     #include <colorspace_fragment>
   }
 `;
+
+// Torre de um município: a altura passa do valor anterior para o novo quando o filtro muda.
+export const cityVertexShader = /* glsl */ `
+  attribute vec2 aCenter;
+  attribute float aFrom;
+  attribute float aLevel;
+  attribute float aState;
+  // 1 para as primeiras do ranking.
+  attribute float aMark;
+  uniform float uMix;
+  uniform float uRelief;
+  uniform float uHeight;
+  uniform float uHovered;
+  uniform float uSelected;
+  uniform float uScope[27];
+  uniform vec3 uBase;
+  uniform vec3 uLow;
+  uniform vec3 uHigh;
+  uniform vec3 uAccent;
+  varying vec3 vColor;
+  varying vec3 vNormal;
+  varying float vLevel;
+
+  bool isTower(float index) { return abs(float(gl_InstanceID) - index) < 0.5; }
+
+  void main() {
+    float scope = uScope[int(aState + 0.5)];
+    float level = mix(aFrom, aLevel, uMix);
+    float tone = pow(level, 0.4);
+    float height = 0.05 + uHeight * mix(level, tone, uRelief) * scope;
+    vec3 color = mix(uLow, uHigh, 0.2 + tone * 0.7);
+    if (aMark > 0.5 || isTower(uSelected)) color = uAccent;
+    color = mix(mix(uBase, uLow, 0.6), color, scope);
+    vColor = mix(color, vec3(1.0), isTower(uHovered) || isTower(uSelected) ? 0.4 : 0.0);
+    vNormal = normal;
+    vLevel = position.z;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy + aCenter, position.z * height, 1.0);
+  }
+`;

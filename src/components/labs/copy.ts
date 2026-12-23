@@ -2,19 +2,19 @@ import type { Locale } from "@/lib/i18n/routes";
 
 interface SharedCopy {
   eyebrow: string;
-  experiments: { label: string; expenses: string; population: string };
+  experiments: { label: string; expenses: string; population: string; amendments: string };
   map: { zoomIn: string; zoomOut: string; reset: string; scale: string };
 }
 
 export const sharedCopy: Record<Locale, SharedCopy> = {
   pt: {
     eyebrow: "Rino Labs",
-    experiments: { label: "Experimentos", expenses: "Despesas", population: "População" },
+    experiments: { label: "Experimentos", expenses: "Despesas", population: "População", amendments: "Emendas" },
     map: { zoomIn: "Aproximar", zoomOut: "Afastar", reset: "Voltar à posição inicial", scale: "Altura e cor" },
   },
   en: {
     eyebrow: "Rino Labs",
-    experiments: { label: "Experiments", expenses: "Expenses", population: "Population" },
+    experiments: { label: "Experiments", expenses: "Expenses", population: "Population", amendments: "Amendments" },
     map: { zoomIn: "Zoom in", zoomOut: "Zoom out", reset: "Back to the initial view", scale: "Height and colour" },
   },
 };
