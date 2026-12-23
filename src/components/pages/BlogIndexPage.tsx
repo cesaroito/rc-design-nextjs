@@ -12,9 +12,8 @@ import { sanityFetch } from "@/lib/sanity/fetch";
 import { allPostsQuery } from "@/lib/sanity/queries";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Blog",
-  description:
-    "Artigos sobre tecnologia, dados, IA e inovação. Conteúdo da Rino para empresas e gestores.",
+  title: "Blog: dados, IA e tecnologia para empresas",
+  description: "Artigos sobre dados, inteligência artificial e automação para quem decide: o que vale automatizar, como medir e como interpretar os resultados.",
   path: "/blog",
 });
 

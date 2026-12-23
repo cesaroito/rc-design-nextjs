@@ -13,8 +13,8 @@ import { localizeView } from "@/lib/i18n/view";
 import { pageMetadata } from "@/lib/page-metadata";
 
 export const metadata = pageMetadata({
-  title: "Produtos",
-  description: "Conheça os produtos da Rino para empresas, cidades e pessoas.",
+  title: "Produtos digitais para empresas e prefeituras",
+  description: "Produtos digitais da Rino para eventos corporativos, atendimento municipal, dados públicos e monitoramento de reputação. Veja telas e recursos.",
   path: "/produtos",
 });
 

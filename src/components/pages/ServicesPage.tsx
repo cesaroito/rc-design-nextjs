@@ -1,3 +1,5 @@
+import { ServicesJsonLd } from "@/components/JsonLd";
+import { commercialServices } from "@/lib/commercial-services";
 import { PageHero } from "@/components/layout/PageHero";
 import type { LocaleProps } from "@/lib/i18n/routes";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -6,8 +8,8 @@ import { sanityFetch } from "@/lib/sanity/fetch";
 import { allServicesQuery } from "@/lib/sanity/queries";
 import { ServicesPageContent } from "@/components/sections/ServicesPageContent";
 export const metadata: Metadata = pageMetadata({
-    title: "Serviços",
-    description: "Software sob medida, dados e painéis, automação e IA aplicada. Conheça as frentes de trabalho da Rino e conte seu desafio.",
+    title: "Desenvolvimento de software, dados e automação",
+    description: "Desenvolvimento de software sob medida, painéis de dados e automação com IA para empresas. Veja o que entregamos, exemplos e como começar.",
     path: "/servicos",
 });
 interface SanityService {
@@ -44,6 +46,7 @@ export default async function ServicosPage({ locale = "pt" }: LocaleProps = {}) 
     });
     return (
         <>
+            <ServicesJsonLd locale={locale} services={commercialServices}/>
             <PageHero
                 locale={locale}
                 formation="network"

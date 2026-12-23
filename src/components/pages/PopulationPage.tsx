@@ -1,3 +1,4 @@
+import { BreadcrumbJsonLd } from "@/components/JsonLd";
 import { HowItWasMade } from "@/components/labs/HowItWasMade";
 import { populationCopy } from "@/components/labs/population-copy";
 import { PopulationExplorer } from "@/components/labs/PopulationExplorer";
@@ -6,7 +7,7 @@ import type { LocaleProps } from "@/lib/i18n/routes";
 import { pageMetadata } from "@/lib/page-metadata";
 
 export const metadata = pageMetadata({
-  title: "Labs: onde o Brasil vive",
+  title: "Mapa 3D da densidade populacional do Brasil",
   description: "Mapa 3D interativo da população brasileira com dados do Censo 2022: veja quanto do território cada parte da população ocupa.",
   path: "/labs/populacao",
 });
@@ -16,6 +17,7 @@ export default function PopulationPage({ locale = "pt" }: LocaleProps) {
 
   return (
     <>
+      <BreadcrumbJsonLd locale={locale} path="/labs/populacao" title="Mapa 3D da densidade populacional do Brasil" section={{ path: "/labs", title: "Labs" }} />
       <PopulationExplorer
         locale={locale}
         source={

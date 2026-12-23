@@ -76,7 +76,7 @@ export function CasePageContent({ project, locale = "pt" }: { project: CaseProje
             <div>
               {!!project.tags?.length && <p className={`mb-4 ${eyebrow}`}>{project.tags.map((tag) => tagLabels[tag] ?? tag).join(" · ")}</p>}
               <h1 className="font-semibold tracking-tight text-balance">
-                <span className="block text-4xl leading-[1.05] md:text-6xl">{name}</span>
+                <span className="block text-4xl leading-[1.05] md:text-6xl">{name}</span>{" "}
                 {description.length > 0 && <span className="mt-4 block text-xl first-letter:uppercase leading-snug text-(--ink-80) md:text-2xl">{description.join(": ")}</span>}
               </h1>
             </div>

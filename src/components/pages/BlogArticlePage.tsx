@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { sanityFetch } from "@/lib/sanity/fetch";
 import { postBySlugQuery, postSlugsQuery } from "@/lib/sanity/queries";
+import { ArticleJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
 import { BlogPostContent } from "@/components/sections/BlogPostContent";
 
 interface Props {
@@ -96,5 +97,12 @@ export default async function BlogPostPage({ params, locale = "pt" }: Props) {
     notFound();
   }
 
-  return <BlogPostContent post={post} locale={locale} />;
+  const page = { locale, path: `/blog/${encodeURIComponent(slug)}`, title: post.title };
+  return (
+    <>
+      <ArticleJsonLd {...page} description={post.excerpt} image={post.coverImage?.asset?.url} publishedAt={post.publishedAt} author={post.author?.name} />
+      <BreadcrumbJsonLd {...page} section={{ path: "/blog", title: "Blog" }} />
+      <BlogPostContent post={post} locale={locale} />
+    </>
+  );
 }

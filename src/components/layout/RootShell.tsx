@@ -41,19 +41,11 @@ export async function rootMetadata(locale: Locale): Promise<Metadata> {
     metadataBase: new URL(url),
     title: {
       default: `${title} — ${locale === "en" ? "Software, data and automation" : "Software, dados e automação"}`,
-      template: `%s | ${title}`,
+      template: "%s | Rino",
     },
     description,
     authors: [{ name: title, url }],
     creator: title,
-    keywords: [
-      "desenvolvimento web",
-      "análise de dados",
-      "inteligência artificial",
-      "dashboard",
-      "games corporativos",
-      "São Paulo",
-    ],
     openGraph: {
       type: "website",
       locale: locale === "en" ? "en_US" : "pt_BR",
@@ -99,19 +91,8 @@ export default async function RootShell({
       <body>
         {/* O tema escuro é o padrão. O claro só entra para quem o escolheu no botão. */}
         <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("rino-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}` }} />
-        <OrganizationJsonLd
-          siteTitle={settings?.siteTitle}
-          siteUrl={settings?.siteUrl}
-          logoUrl={settings?.logo?.asset?.url}
-          email={settings?.contact?.email}
-          city={settings?.contact?.city}
-          social={settings?.social}
-        />
-        <WebSiteJsonLd
-          siteTitle={settings?.siteTitle}
-          siteUrl={settings?.siteUrl}
-          siteDescription={translate(commercialDescription, locale)}
-        />
+        <OrganizationJsonLd legalName={settings?.siteTitle} logoUrl={settings?.logo?.asset?.url} email={settings?.contact?.email} social={settings?.social} />
+        <WebSiteJsonLd description={translate(commercialDescription, locale)} />
         {children}
         {process.env.RINO_HOMOLOGACAO === "1" ? null : <Analytics locale={locale} />}
       </body>

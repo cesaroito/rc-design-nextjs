@@ -6,8 +6,8 @@ import { sanityFetch } from "@/lib/sanity/fetch";
 import { activeTeamQuery } from "@/lib/sanity/queries";
 import { AboutPageContent } from "@/components/sections/AboutPageContent";
 export const metadata: Metadata = pageMetadata({
-    title: "Sobre",
-    description: "Conheça a Rino: software sob medida, dados e automação. Veja como trabalhamos, nossos projetos e a equipe.",
+    title: "Sobre a Rino: quem somos e como trabalhamos",
+    description: "Conheça a Rino, empresa de São Paulo que desenvolve software sob medida, dados e automação. Veja como trabalhamos, nossos projetos e a equipe.",
     path: "/sobre",
 });
 interface SanityTeamMember {
