@@ -79,8 +79,8 @@ export async function rootMetadata(locale: Locale): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#012C40",
-  colorScheme: "light dark",
+  themeColor: "#06151e",
+  colorScheme: "dark light",
   width: "device-width",
   initialScale: 1,
 };
@@ -98,8 +98,10 @@ export default async function RootShell({
   const gtmId = process.env.RINO_HOMOLOGACAO === "1" ? undefined : settings?.gtmId;
 
   return (
-    <html lang={locale === "en" ? "en" : "pt-BR"} className={fontVariables} suppressHydrationWarning>
-      <body><script dangerouslySetInnerHTML={{ __html: `(function(){try{var s=localStorage.getItem('rino-theme');var d=s==='dark'||(s!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';}catch(e){}})();` }} />
+    <html lang={locale === "en" ? "en" : "pt-BR"} data-theme="dark" className={fontVariables} suppressHydrationWarning>
+      <body>
+        {/* O tema escuro é o padrão. O claro só entra para quem o escolheu no botão. */}
+        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("rino-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}` }} />
         <OrganizationJsonLd
           siteTitle={settings?.siteTitle}
           siteUrl={settings?.siteUrl}
