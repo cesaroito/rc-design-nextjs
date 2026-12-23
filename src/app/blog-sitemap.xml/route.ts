@@ -1,5 +1,5 @@
 import { sanityFetch } from '@/lib/sanity/fetch';
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 const escapeXml = (s: string) => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
 export async function GET() {
   const posts = await sanityFetch<{slug:string; updated:string; english:boolean; noIndex?:boolean; enNoIndex?:boolean}[]>({

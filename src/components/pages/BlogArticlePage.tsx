@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { sanityFetch } from "@/lib/sanity/fetch";
-import { postBySlugQuery, postSlugsQuery } from "@/lib/sanity/queries";
+import { postBySlugQuery } from "@/lib/sanity/queries";
 import { ArticleJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
 import { BlogPostContent } from "@/components/sections/BlogPostContent";
 
@@ -43,18 +43,6 @@ interface SanityPost {
     noIndex?: boolean;
     ogImage?: { asset?: { url?: string }; alt?: string };
   };
-}
-
-export async function generateStaticParams(locale: Locale = "pt") {
-  const slugs = await sanityFetch<{ slug: string }[]>({
-    query: postSlugsQuery,
-    params: { locale },
-    tags: ["posts"],
-  });
-
-  return (slugs ?? []).map((item) => ({
-    slug: typeof item.slug === "string" ? item.slug : item.slug,
-  }));
 }
 
 export async function generateMetadata({ params, locale = "pt" }: Props): Promise<Metadata> {
