@@ -36,6 +36,7 @@ const links = {
     empresa: [
         { href: "/sobre", label: "Sobre a Rino" },
         { href: "/projetos", label: "Cases e portfólio" },
+        { href: "/labs", label: "Labs" },
         { href: "/blog", label: "Blog" },
         { href: "/contato", label: "Contato" },
     ],

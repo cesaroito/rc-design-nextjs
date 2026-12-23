@@ -1,5 +1,5 @@
 import type { Locale } from "@/lib/i18n/routes";
-import snapshot from "@/data/expenses-2026.json";
+import snapshot from "@/data/expenses.json";
 
 export const REAIS_PER_POINT = 20_000;
 
@@ -59,8 +59,8 @@ export function totalsByState() {
 }
 
 const numberFormats = {
-  pt: { language: "pt-BR", million: " mi", thousand: " mil" },
-  en: { language: "en-US", million: "M", thousand: "K" },
+  pt: { language: "pt-BR", billion: " bi", million: " mi", thousand: " mil" },
+  en: { language: "en-US", billion: "B", million: "M", thousand: "K" },
 };
 
 const formatters = new Map<string, Intl.NumberFormat>();
@@ -73,9 +73,11 @@ function formatterFor(language: string, digits: number) {
   return formatter;
 }
 
+export const formatNumber = (value: number, locale: Locale, digits = 0) => formatterFor(numberFormats[locale].language, digits).format(value);
+
 export function formatReais(value: number, locale: Locale = "pt") {
-  const { language, million, thousand } = numberFormats[locale];
-  const inMillions = Math.abs(value) >= 1_000_000;
-  const amount = formatterFor(language, inMillions ? 1 : 0).format(value / (inMillions ? 1_000_000 : 1_000));
-  return `R$ ${amount}${inMillions ? million : thousand}`;
+  const { language, billion, million, thousand } = numberFormats[locale];
+  const size = Math.abs(value);
+  const [unit, digits, suffix] = size >= 1e9 ? [1e9, 1, billion] as const : size >= 1e6 ? [1e6, 1, million] as const : [1e3, 0, thousand] as const;
+  return `R$ ${formatterFor(language, digits).format(value / unit)}${suffix}`;
 }

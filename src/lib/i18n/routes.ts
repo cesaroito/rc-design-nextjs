@@ -1,6 +1,6 @@
 export type Locale = "pt" | "en";
 export type LocaleProps = { locale?: Locale };
-const routes: Record<string, string> = { "/": "/en", "/blog": "/en/blog", "/servicos": "/en/services", "/projetos": "/en/work", "/produtos": "/en/products", "/sobre": "/en/about", "/contato": "/en/contact", "/privacidade": "/en/privacy", "/termos": "/en/terms" };
+const routes: Record<string, string> = { "/": "/en", "/blog": "/en/blog", "/labs": "/en/labs", "/labs/populacao": "/en/labs/population", "/labs/emendas": "/en/labs/amendments", "/servicos": "/en/services", "/projetos": "/en/work", "/produtos": "/en/products", "/sobre": "/en/about", "/contato": "/en/contact", "/privacidade": "/en/privacy", "/termos": "/en/terms" };
 export const pagePaths = Object.keys(routes);
 export function localizedPath(href: string, locale: Locale): string {
   let value = href;
