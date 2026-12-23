@@ -108,7 +108,7 @@ const postFields = groq`
     author->{ name, role, bio, photo { ${img} }, linkedIn },
     "body": select($locale == "en" => en.body, body)[]{ ..., _type == "image" => { ${img} } },
     "seo": select($locale == "en" => en.seo, seo) { metaTitle, metaDescription, noIndex, ogImage { asset->{ url } } },
-    "relatedPosts": relatedPosts[]->[_type == "post" && ($locale != "en" || en.enabled == true)]{
+    "relatedPosts": (relatedPosts[]->)[_type == "post" && ($locale != "en" || en.enabled == true)]{
       _id, slug, "title": select($locale == "en" => en.title, title),
       "excerpt": select($locale == "en" => en.excerpt, excerpt)
     }
