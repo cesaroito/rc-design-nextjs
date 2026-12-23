@@ -5,6 +5,7 @@ import Link from "next/link";
 import { commercialServices } from "@/lib/commercial-services";
 import { productAnchor, type CatalogProduct } from "@/lib/catalog/products";
 import Image from "next/image";
+import { ConsentButton } from "@/components/analytics/ConsentButton";
 import { whatsappUrl } from "@/lib/utils";
 interface SiteSettings {
     siteTitle?: string;
@@ -163,6 +164,7 @@ export function Footer({ settings, products = [], locale = "pt" }: FooterProps &
             <Link href="/termos" className="text-sm text-white/75 hover:text-white transition-colors">
               Termos de uso
             </Link>
+            <ConsentButton>Medição de visitas</ConsentButton>
           </div>
         </div>
       </div>

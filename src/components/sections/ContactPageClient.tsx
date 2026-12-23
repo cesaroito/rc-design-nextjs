@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, MessageCircle, Mail, MapPin, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { card, linkCard, primaryButton, sectionHeading, textLink } from "@/components/ui/styles";
+import { track } from "@/lib/analytics";
 import { whatsappUrl } from "@/lib/utils";
 interface SiteSettings {
     contact?: {
@@ -72,6 +73,7 @@ export function ContactPageClient({ settings, showPrivacyNotice = false, locale 
                 throw new Error(typeof result?.message === "string" ? result.message : "Não foi possível confirmar o envio. Tente novamente ou fale conosco por e-mail.");
             }
             setStatus("success");
+            track("generate_lead", { method: "form" });
         }
         catch (err) {
             setError(err instanceof Error ? err.message : "Não foi possível enviar. Tente novamente ou fale conosco por e-mail.");

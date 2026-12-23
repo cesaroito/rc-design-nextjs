@@ -26,7 +26,6 @@ export const siteSettingsQuery = groq`
     logoDark { ${img} },
     contact,
     social,
-    gtmId,
     maintenanceMode
   }
 `;
