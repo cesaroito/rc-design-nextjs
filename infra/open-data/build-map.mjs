@@ -1,14 +1,13 @@
 // Uso: node infra/open-data/build-map.mjs
 // Converte a malha de estados do IBGE em um arquivo compacto. Só precisa rodar de novo se a malha mudar.
 import { writeFile } from "node:fs/promises";
+import { project } from "./projection.mjs";
 
 const SOURCE = "https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR?formato=application/vnd.geo%2Bjson&qualidade=minima&intrarregiao=UF";
 const STATE_CODES = {
   11: "RO", 12: "AC", 13: "AM", 14: "RR", 15: "PA", 16: "AP", 17: "TO", 21: "MA", 22: "PI", 23: "CE", 24: "RN", 25: "PB", 26: "PE", 27: "AL",
   28: "SE", 29: "BA", 31: "MG", 32: "ES", 33: "RJ", 35: "SP", 41: "PR", 42: "SC", 43: "RS", 50: "MS", 51: "MT", 52: "GO", 53: "DF",
 };
-// O mapa cabe em um quadrado de 1000 unidades, centrado na origem.
-const SIZE = 1000;
 const MIN_ISLAND_AREA = 25;
 
 const response = await fetch(SOURCE);
@@ -21,17 +20,8 @@ const area = (ring) => Math.abs(ring.reduce((sum, [x, y], index) => {
   return sum + x * nextY - nextX * y;
 }, 0)) / 2;
 
-// Projeção equirretangular ajustada à latitude média do país.
-const west = -74, east = -34.7, south = -33.8, north = 5.3;
-const shrink = Math.cos((((south + north) / 2) * Math.PI) / 180);
-const scale = SIZE / Math.max((east - west) * shrink, north - south);
-const project = ([longitude, latitude]) => [
-  Math.round((longitude - (west + east) / 2) * shrink * scale),
-  Math.round((latitude - (south + north) / 2) * scale),
-];
-
 function compactRing(ring) {
-  const points = ring.map(project).filter(([x, y], index, all) => index === 0 || x !== all[index - 1][0] || y !== all[index - 1][1]);
+  const points = ring.map((place) => project(place).map(Math.round)).filter(([x, y], index, all) => index === 0 || x !== all[index - 1][0] || y !== all[index - 1][1]);
   const [first, last] = [points[0], points.at(-1)];
   return first[0] === last[0] && first[1] === last[1] ? points.slice(0, -1) : points;
 }

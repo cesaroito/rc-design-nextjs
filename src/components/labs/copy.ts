@@ -1,29 +1,57 @@
 import type { Locale } from "@/lib/i18n/routes";
 
-interface LabsCopy {
+interface SharedCopy {
   eyebrow: string;
+  experiments: { label: string; expenses: string; population: string };
+  map: { zoomIn: string; zoomOut: string; reset: string; scale: string };
+}
+
+export const sharedCopy: Record<Locale, SharedCopy> = {
+  pt: {
+    eyebrow: "Rino Labs",
+    experiments: { label: "Experimentos", expenses: "Despesas", population: "População" },
+    map: { zoomIn: "Aproximar", zoomOut: "Afastar", reset: "Voltar à posição inicial", scale: "Altura e cor" },
+  },
+  en: {
+    eyebrow: "Rino Labs",
+    experiments: { label: "Experiments", expenses: "Expenses", population: "Population" },
+    map: { zoomIn: "Zoom in", zoomOut: "Zoom out", reset: "Back to the initial view", scale: "Height and colour" },
+  },
+};
+
+export interface HowCopy {
+  title: string;
+  items: { title: string; text: string }[];
+}
+
+export interface TrialCopy {
+  title: string;
+  text: string;
+}
+
+interface LabsCopy {
   title: string;
   text: (year: number) => string;
   metric: { label: string; total: string; perSeat: string };
   group: { label: string; all: string };
   month: { label: string; wholeYear: string; play: string; pause: string };
-  map: { label: string; hint: string; zoomIn: string; zoomOut: string; reset: string; scale: string };
+  map: { label: string; hint: string };
   compare: { title: string; empty: string; clear: string; rank: (position: number) => string; seats: (seats: number) => string; monthly: string; perGroup: string; type: string };
   ranking: { title: string; text: string };
+  trials: { average: (total: string, perSeat: string) => TrialCopy; months: TrialCopy; distance: TrialCopy };
   source: { text: (date: string) => string; expenses: string; map: string };
-  how: { title: string; items: { title: string; text: string }[] };
+  how: HowCopy;
   closing: { title: string; text: string };
 }
 
 export const labsCopy: Record<Locale, LabsCopy> = {
   pt: {
-    eyebrow: "Rino Labs",
     title: "O Brasil em relevo",
     text: (year) => `A altura de cada estado mostra quanto a cota parlamentar da Câmara pagou em ${year}. Gire o mapa, avance os meses e compare dois estados.`,
     metric: { label: "Medida", total: "Total", perSeat: "Média por cadeira" },
     group: { label: "Tipo de despesa", all: "Todas" },
     month: { label: "Mês", wholeYear: "Ano todo", play: "Reproduzir os meses", pause: "Pausar" },
-    map: { label: "Mapa do Brasil com os estados", hint: "Arraste para girar. Toque em um estado para comparar. Na vista do ano, cada faixa lateral é um mês.", zoomIn: "Aproximar", zoomOut: "Afastar", reset: "Voltar à posição inicial", scale: "Altura e cor" },
+    map: { label: "Mapa do Brasil com os estados", hint: "Arraste para girar. Toque em um estado para comparar. Na vista do ano, cada faixa lateral é um mês." },
     compare: {
       title: "Comparar estados",
       empty: "Escolha até dois estados no mapa ou na lista completa.",
@@ -35,6 +63,11 @@ export const labsCopy: Record<Locale, LabsCopy> = {
       type: "Tipo",
     },
     ranking: { title: "Todos os estados", text: "A lista segue a medida, o tipo e o mês escolhidos no mapa. Selecione um estado para comparar." },
+    trials: {
+      average: (total, perSeat) => ({ title: "Quem lidera quando a conta é justa?", text: `No total do ano, o maior valor é de ${total}. Na média por cadeira, é de ${perSeat}. A medida escolhida muda a resposta.` }),
+      months: { title: "O ano tem ritmo?", text: "Reproduza os meses e observe quando o relevo sobe e desce. Os meses mais recentes ainda podem receber lançamentos." },
+      distance: { title: "Distância custa caro?", text: "Compare o transporte do Amazonas com o do Distrito Federal, onde fica a Câmara, na média por cadeira." },
+    },
     source: {
       text: (date) => `arquivo de ${date}. Valores líquidos, com estornos descontados e sem as lideranças partidárias. A média divide o valor pelas cadeiras de cada estado. Os meses recentes ainda podem receber lançamentos.`,
       expenses: "Dados Abertos da Câmara dos Deputados",
@@ -51,13 +84,12 @@ export const labsCopy: Record<Locale, LabsCopy> = {
     closing: { title: "E se fosse a sua operação?", text: "Vendas por região, entregas, atendimentos ou obras: o mesmo mapa pode mostrar os números da sua empresa." },
   },
   en: {
-    eyebrow: "Rino Labs",
     title: "Brazil in relief",
     text: (year) => `The height of each state shows how much the Chamber of Deputies paid in expense allowances in ${year}. Rotate the map, move through the months and compare two states.`,
     metric: { label: "Measure", total: "Total", perSeat: "Average per seat" },
     group: { label: "Expense type", all: "All" },
     month: { label: "Month", wholeYear: "Whole year", play: "Play the months", pause: "Pause" },
-    map: { label: "Map of Brazil by state", hint: "Drag to rotate. Tap a state to compare. In the yearly view, each band on the side is a month.", zoomIn: "Zoom in", zoomOut: "Zoom out", reset: "Back to the initial view", scale: "Height and colour" },
+    map: { label: "Map of Brazil by state", hint: "Drag to rotate. Tap a state to compare. In the yearly view, each band on the side is a month." },
     compare: {
       title: "Compare states",
       empty: "Choose up to two states on the map or in the full list.",
@@ -69,6 +101,11 @@ export const labsCopy: Record<Locale, LabsCopy> = {
       type: "Type",
     },
     ranking: { title: "All states", text: "The list follows the measure, type and month chosen on the map. Select a state to compare." },
+    trials: {
+      average: (total, perSeat) => ({ title: "Who leads when the count is fair?", text: `Over the year, the highest total is from ${total}. On average per seat, it is from ${perSeat}. The measure you choose changes the answer.` }),
+      months: { title: "Does the year have a rhythm?", text: "Play the months and watch when the relief rises and falls. The most recent months may still receive entries." },
+      distance: { title: "Is distance expensive?", text: "Compare transport in Amazonas with the Federal District, home of the Chamber, on average per seat." },
+    },
     source: {
       text: (date) => `file dated ${date}. Net values, with refunds deducted and party leadership offices excluded. The average divides the value by the seats of each state. Recent months may still receive entries.`,
       expenses: "Chamber of Deputies Open Data",

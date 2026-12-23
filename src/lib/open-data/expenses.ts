@@ -73,6 +73,8 @@ function formatterFor(language: string, digits: number) {
   return formatter;
 }
 
+export const formatNumber = (value: number, locale: Locale, digits = 0) => formatterFor(numberFormats[locale].language, digits).format(value);
+
 export function formatReais(value: number, locale: Locale = "pt") {
   const { language, million, thousand } = numberFormats[locale];
   const inMillions = Math.abs(value) >= 1_000_000;

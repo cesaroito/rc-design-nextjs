@@ -1,7 +1,7 @@
 import { labsCopy } from "@/components/labs/copy";
 import { BrazilExplorer } from "@/components/labs/BrazilExplorer";
+import { HowItWasMade } from "@/components/labs/HowItWasMade";
 import { ClosingCta } from "@/components/layout/ClosingCta";
-import { sectionHeading } from "@/components/ui/styles";
 import type { LocaleProps } from "@/lib/i18n/routes";
 import { expenses } from "@/lib/open-data/expenses";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -26,19 +26,7 @@ export default function LabsPage({ locale = "pt" }: LocaleProps) {
           </p>
         }
       />
-      <section aria-labelledby="how-title" className="border-t border-(--line) bg-(--surface-alt)/40 py-16 md:py-24">
-        <div className="container-rc grid gap-10 lg:grid-cols-[1fr_2.4fr] lg:gap-16">
-          <h2 id="how-title" className={sectionHeading}>{how.title}</h2>
-          <dl className="grid gap-8 md:grid-cols-3">
-            {how.items.map(({ title, text }) => (
-              <div key={title}>
-                <dt className="mb-2 text-lg font-semibold">{title}</dt>
-                <dd className="leading-relaxed text-(--ink-80)">{text}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
+      <HowItWasMade {...how} />
       <ClosingCta locale={locale} title={closing.title} text={closing.text} />
     </>
   );

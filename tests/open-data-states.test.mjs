@@ -1,21 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import vm from 'node:vm';
-import ts from 'typescript';
+import { loadModule, readJson } from './load-module.mjs';
 
-const read = (path) => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
-function load(path, modules) {
-  const exports = {};
-  const { outputText } = ts.transpileModule(read(path), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true } });
-  vm.runInNewContext(outputText, { exports, require: (name) => modules[name] });
-  return exports;
-}
-
-const snapshot = JSON.parse(read('../src/data/expenses.json'));
-const expenses = load('../src/lib/open-data/expenses.ts', { '@/data/expenses.json': snapshot });
-const { states, stateValue, monthSteps, rankStates, scaleMaximum } = load('../src/lib/open-data/states.ts', {
-  '@/data/brazil-states.json': JSON.parse(read('../src/data/brazil-states.json')),
+const expenses = loadModule('../src/lib/open-data/expenses.ts', { '@/data/expenses.json': readJson('../src/data/expenses.json') });
+const { states, stateValue, monthSteps, rankStates, scaleMaximum } = loadModule('../src/lib/open-data/states.ts', {
+  '@/data/brazil-states.json': readJson('../src/data/brazil-states.json'),
   './expenses': expenses,
 });
 const year = { metric: 'total', group: null, month: null };
