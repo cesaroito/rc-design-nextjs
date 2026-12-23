@@ -184,6 +184,8 @@ body {
   --data-transport: #1d6fd0;
   --data-office: #1f9a6c;
   --data-other: #71828d;
+  --map-low: #c4dde4;
+  --map-high: #00667f;
   --particle-far: #8fbccb;
   --particle-near: #00566e;
   --particle-spark: #1f9a6c;
@@ -195,6 +197,8 @@ body {
   --data-transport: #2b8be6;
   --data-office: #2fae7c;
   --data-other: #8a9aa5;
+  --map-low: #17404e;
+  --map-high: #7fdcea;
   --particle-far: #59a2b5;
   --particle-near: #baecf5;
   --particle-spark: #c1f0da;

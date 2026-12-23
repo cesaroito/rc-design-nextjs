@@ -26,11 +26,11 @@ interface SiteSettings {
 interface HeaderProps {
     settings?: SiteSettings | null;
 }
-const navPaths = ["/servicos", "/projetos", "/produtos", "/sobre", "/blog"];
+const navPaths = ["/servicos", "/projetos", "/produtos", "/labs", "/sobre", "/blog"];
 // Textos próprios: o dicionário completo de traduções pesaria em todas as páginas.
 const headerCopy = {
-    pt: { nav: ["Serviços", "Projetos", "Produtos", "Sobre", "Blog"], cta: "Conte seu desafio", open: "Abrir menu", close: "Fechar menu" },
-    en: { nav: ["Services", "Work", "Products", "About", "Blog"], cta: "Tell us your challenge", open: "Open menu", close: "Close menu" },
+    pt: { nav: ["Serviços", "Projetos", "Produtos", "Labs", "Sobre", "Blog"], cta: "Conte seu desafio", open: "Abrir menu", close: "Fechar menu" },
+    en: { nav: ["Services", "Work", "Products", "Labs", "About", "Blog"], cta: "Tell us your challenge", open: "Open menu", close: "Close menu" },
 };
 export function Header({ settings, locale = "pt" }: HeaderProps & LocaleProps) {
     const copy = headerCopy[locale];
