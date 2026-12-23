@@ -45,7 +45,7 @@ export function Analytics({ locale }: { locale: Locale }) {
   if (consent === "granted") {
     return (
       <>
-        <Script id="ga-setup">{`window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config",${JSON.stringify(measurementId)},{allow_google_signals:false,allow_ad_personalization_signals:false})`}</Script>
+        <Script id="ga-setup">{`window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("consent","default",{analytics_storage:"granted",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});gtag("js",new Date());gtag("config",${JSON.stringify(measurementId)},{allow_google_signals:false,allow_ad_personalization_signals:false})`}</Script>
         <Script src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`} strategy="lazyOnload" />
       </>
     );
