@@ -120,9 +120,6 @@ export const allPostsQuery = groq`
 export const postBySlugQuery = groq`
   *[_type == "post" && slug.current == $slug && ${translatedPostFilter}][0]{ ${postFields} }
 `;
-export const postSlugsQuery = groq`
-  *[_type == "post" && defined(slug.current) && ${translatedPostFilter}]{ "slug": slug.current }
-`;
 
 // ── Team & Testimonials ───────────────────────────────────
 export const activeTeamQuery = groq`

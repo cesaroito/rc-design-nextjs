@@ -18,13 +18,11 @@ export async function sanityFetch<T>({
     if (!token) throw new Error("A prévia local precisa de SANITY_API_TOKEN no servidor.");
     return client.withConfig({ token, useCdn: false, perspective: "drafts" }).fetch<T>(query, params, { cache: "no-store" });
   }
-  // Blog: use the origin and a timed fallback if the webhook is delayed.
-  const isBlog = tags?.includes("posts") ?? false;
-  const readClient = isBlog ? client.withConfig({ useCdn: false }) : client;
-  return readClient.fetch<T>(query, params, {
-    next: {
-      ...(isBlog ? { revalidate: 60 } : {}),
-      tags: [...new Set(["sanity", ...(tags ?? [])])],
-    },
+  // Blog: cada servidor do Amplify guarda o próprio cache e o webhook só limpa um deles.
+  // A leitura direta no CDN do Sanity mostra o mesmo conteúdo a todos os visitantes.
+  if (tags?.includes("posts")) return client.fetch<T>(query, params, { cache: "no-store" });
+
+  return client.fetch<T>(query, params, {
+    next: { tags: [...new Set(["sanity", ...(tags ?? [])])] },
   });
 }
