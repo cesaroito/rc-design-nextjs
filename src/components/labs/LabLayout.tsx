@@ -7,6 +7,7 @@ import { sharedCopy } from "./copy";
 const experiments = [
   { key: "expenses", path: "/labs" },
   { key: "population", path: "/labs/populacao" },
+  { key: "amendments", path: "/labs/emendas" },
 ] as const;
 
 interface LabLayoutProps {
@@ -30,10 +31,10 @@ export function LabLayout({ current, locale, title, text, stage, controls, panel
           <p className={`mb-3 ${eyebrow}`}>{copy.eyebrow}</p>
           <nav aria-label={copy.experiments.label} className="mb-5 flex flex-wrap gap-2">
             {experiments.map(({ key, path }) => (
-              <Link key={key} href={localizedPath(path, locale)} aria-current={key === current ? "page" : undefined} className={filterChip(key === current)}>{copy.experiments[key]}</Link>
+              <Link key={key} href={localizedPath(path, locale)} aria-current={key === current ? "page" : undefined} className={`${filterChip(key === current)} px-3!`}>{copy.experiments[key]}</Link>
             ))}
           </nav>
-          <h1 className={`mb-4 ${displayHeading} xl:text-5xl`}>{title}</h1>
+          <h1 className={`mb-4 ${displayHeading} lg:text-4xl!`}>{title}</h1>
           <p className={`${lead} lg:text-base`}>{text}</p>
         </div>
         {stage}

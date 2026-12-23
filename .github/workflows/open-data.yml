@@ -1,4 +1,4 @@
-# Atualiza os dados do gráfico da home com o arquivo oficial da Câmara.
+# Atualiza os dados abertos do site com os arquivos oficiais: despesas da Câmara e emendas parlamentares.
 # Se a fonte falhar ou vier incompleta, nada é publicado e o site mantém os últimos dados válidos.
 name: Dados abertos
 
@@ -16,7 +16,15 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    strategy:
+      # Uma fonte por vez; a falha de uma não impede a outra.
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        include:
+          - { name: expenses, source: despesas da Câmara }
+          - { name: amendments, source: emendas parlamentares }
     steps:
       - uses: actions/checkout@v7
         with:
@@ -24,12 +32,14 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: node infra/open-data/build-${{ matrix.name }}.mjs
       - run: node --test tests/open-data*.test.mjs
-      - run: node infra/open-data/build-expenses.mjs
       - name: Publica se os dados mudaram
         run: |
-          if git diff --quiet -- src/data/expenses.json; then exit 0; fi
+          file="src/data/${{ matrix.name }}.json"
+          if git diff --quiet -- "$file"; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: atualiza os dados abertos da Câmara" -- src/data/expenses.json
+          git commit -m "chore: atualiza os dados abertos (${{ matrix.source }})" -- "$file"
           git push origin HEAD:main
