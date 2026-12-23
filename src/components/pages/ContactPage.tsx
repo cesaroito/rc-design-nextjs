@@ -6,8 +6,8 @@ import { sanityFetch } from "@/lib/sanity/fetch";
 import { siteSettingsQuery } from "@/lib/sanity/queries";
 import { ContactPageClient } from "@/components/sections/ContactPageClient";
 export const metadata: Metadata = pageMetadata({
-    title: "Contato",
-    description: "Fale com a Rino sobre software, dados e automação. Conte o seu desafio para definirmos os próximos passos.",
+    title: "Contato: conte seu desafio",
+    description: "Fale com a Rino sobre software, dados e automação. Conte como sua operação funciona hoje e o que precisa mudar, por formulário, e-mail ou WhatsApp.",
     path: "/contato",
 });
 interface SiteSettings {

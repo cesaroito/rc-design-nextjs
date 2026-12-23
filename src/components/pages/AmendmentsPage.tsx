@@ -1,3 +1,4 @@
+import { BreadcrumbJsonLd } from "@/components/JsonLd";
 import { amendmentsCopy } from "@/components/labs/amendments-copy";
 import { AmendmentsExplorer } from "@/components/labs/AmendmentsExplorer";
 import { HowItWasMade } from "@/components/labs/HowItWasMade";
@@ -8,7 +9,7 @@ import { formatReais } from "@/lib/open-data/expenses";
 import { pageMetadata } from "@/lib/page-metadata";
 
 export const metadata = pageMetadata({
-  title: "Labs: o caminho das emendas",
+  title: "Mapa das emendas parlamentares por cidade",
   description: "Mapa 3D interativo das emendas parlamentares por município, com dados do Portal da Transparência: compare o total e o valor por habitante.",
   path: "/labs/emendas",
 });
@@ -19,6 +20,7 @@ export default function AmendmentsPage({ locale = "pt" }: LocaleProps) {
 
   return (
     <>
+      <BreadcrumbJsonLd locale={locale} path="/labs/emendas" title="Mapa das emendas parlamentares por cidade" section={{ path: "/labs", title: "Labs" }} />
       <AmendmentsExplorer
         locale={locale}
         source={

@@ -7,8 +7,8 @@ import { expenses } from "@/lib/open-data/expenses";
 import { pageMetadata } from "@/lib/page-metadata";
 
 export const metadata = pageMetadata({
-  title: "Labs: o Brasil em relevo",
-  description: "Mapa 3D interativo com dados abertos da Câmara dos Deputados: gire, avance os meses e compare os estados.",
+  title: "Mapa 3D dos gastos da cota parlamentar por estado",
+  description: "Mapa 3D interativo da cota parlamentar com dados abertos da Câmara dos Deputados: gire, avance os meses e compare os gastos dos estados.",
   path: "/labs",
 });
 

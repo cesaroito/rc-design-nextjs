@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { sanityFetch } from "@/lib/sanity/fetch";
 import { projectBySlugQuery, projectSlugsQuery } from "@/lib/sanity/queries";
 import type { SanityImage } from "@/lib/catalog/covers";
+import { BreadcrumbJsonLd, CaseJsonLd } from "@/components/JsonLd";
 import { CasePageContent, type CaseProject } from "@/components/sections/CasePageContent";
 interface Props {
     params: Promise<{
@@ -40,9 +41,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     });
     if (!project)
         return { title: "Projeto não encontrado" };
+    const metaDescription = project.seo?.metaDescription;
     return pageMetadata({
         title: project.seo?.metaTitle ?? project.title,
-        description: project.seo?.metaDescription ?? project.tagline,
+        // No CMS, a descrição de SEO costuma repetir a chamada; o resumo diz mais em uma busca.
+        description: metaDescription && metaDescription !== project.tagline ? metaDescription : project.summary || project.tagline,
         path: `/projetos/${encodeURIComponent(slug)}`,
         image: project.seo?.ogImage ?? project.heroImage,
         noIndex: project.seo?.noIndex,
@@ -63,5 +66,12 @@ export default async function CasePage({ params, locale = "pt" }: Props & Locale
     const reviewedProject = slug === "deolhoemvoce"
         ? { ...project, results: [] }
         : project;
-    return <CasePageContent project={reviewedProject} locale={locale}/>;
+    const page = { locale, path: `/projetos/${encodeURIComponent(slug)}`, title: project.title };
+    return (
+        <>
+            <CaseJsonLd {...page} description={project.summary || project.tagline} image={project.heroImage?.asset?.url}/>
+            <BreadcrumbJsonLd {...page} section={{ path: "/projetos", title: "Projetos" }}/>
+            <CasePageContent project={reviewedProject} locale={locale}/>
+        </>
+    );
 }

@@ -10,8 +10,8 @@ import { sanityFetch } from "@/lib/sanity/fetch";
 import { allProjectsQuery } from "@/lib/sanity/queries";
 
 export const metadata = pageMetadata({
-  title: "Projetos",
-  description: "Cases e portfólio da Rino.",
+  title: "Cases de software, dados e automação",
+  description: "Conheça os projetos da Rino: dados públicos, serviços municipais, automação de agência, jogos e sites. Veja as telas, o desafio e a solução de cada um.",
   path: "/projetos",
 });
 
