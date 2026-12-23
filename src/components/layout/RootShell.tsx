@@ -4,7 +4,7 @@ import "@/app/globals.css";
 import { fontVariables } from "@/lib/fonts";
 import { translate } from "@/lib/i18n/translate";
 import type { Locale } from "@/lib/i18n/routes";
-import { GoogleTagManager } from "@next/third-parties/google";
+import { Analytics } from "@/components/analytics/Analytics";
 import { sanityFetch } from "@/lib/sanity/fetch";
 import { siteSettingsQuery } from "@/lib/sanity/queries";
 import { OrganizationJsonLd, WebSiteJsonLd } from "@/components/JsonLd";
@@ -13,7 +13,6 @@ interface SiteSettings {
   siteTitle?: string;
   siteDescription?: string;
   siteUrl?: string;
-  gtmId?: string;
   logo?: { asset: { url: string } };
   contact?: {
     email?: string;
@@ -95,8 +94,6 @@ export default async function RootShell({
     tags: ["settings"],
   });
 
-  const gtmId = process.env.RINO_HOMOLOGACAO === "1" ? undefined : settings?.gtmId;
-
   return (
     <html lang={locale === "en" ? "en" : "pt-BR"} data-theme="dark" className={fontVariables} suppressHydrationWarning>
       <body>
@@ -116,7 +113,7 @@ export default async function RootShell({
           siteDescription={translate(commercialDescription, locale)}
         />
         {children}
-        {gtmId ? <GoogleTagManager gtmId={gtmId} /> : null}
+        {process.env.RINO_HOMOLOGACAO === "1" ? null : <Analytics locale={locale} />}
       </body>
     </html>
   );

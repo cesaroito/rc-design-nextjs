@@ -1,4 +1,5 @@
 import { ArrowUp } from "lucide-react";
+import { track } from "@/lib/analytics";
 import { card, lead, sectionHeading, textLink } from "@/components/ui/styles";
 import type { GuideCopy } from "./guide-copy";
 import { GuideFigure } from "./GuideFigure";
@@ -44,7 +45,7 @@ export function LabGuide({ copy, trials }: { copy: GuideCopy; trials: Trial[] })
                 <span aria-hidden="true" className="mb-2 font-mono text-sm text-(--ink-75)">{index + 1}</span>
                 <h4 className="mb-2 text-lg font-semibold">{title}</h4>
                 <p className="mb-4 leading-relaxed text-(--ink-80)">{text}</p>
-                <button type="button" onClick={() => { onTry(); showMap(); }} className={`mt-auto ${textLink}`}>
+                <button type="button" onClick={() => { onTry(); showMap(); track("lab_question", { question: title }); }} className={`mt-auto ${textLink}`}>
                   {copy.trialButton}<span className="sr-only">: {title}</span> <ArrowUp className="size-4" aria-hidden="true" />
                 </button>
               </li>
