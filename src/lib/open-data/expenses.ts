@@ -1,5 +1,5 @@
 import type { Locale } from "@/lib/i18n/routes";
-import snapshot from "@/data/expenses-2026.json";
+import snapshot from "@/data/expenses.json";
 
 export const REAIS_PER_POINT = 20_000;
 

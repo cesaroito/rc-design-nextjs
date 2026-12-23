@@ -188,7 +188,7 @@ export function DataStory({ cases, contact, locale = "pt" }: DataStoryProps) {
           <section className="pointer-events-auto border-y border-(--line) bg-(--page-bg) py-20" aria-labelledby="expense-bars-title">
             <div className="container-rc grid gap-10 lg:grid-cols-[1fr_1.6fr]">
               <div>
-                <h2 id="expense-bars-title" className="mb-4 text-3xl font-semibold">{copy.bars.title}</h2>
+                <h2 id="expense-bars-title" className="mb-4 text-3xl font-semibold">{copy.bars.title(expenses.year)}</h2>
                 <p className="mb-6 text-(--ink-80)">{copy.bars.text}</p>
                 <GroupFilterControl value={filter} onChange={setFilter} locale={locale} />
                 <p className="mb-6 mt-8 text-sm leading-relaxed text-(--ink-75)">

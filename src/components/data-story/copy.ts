@@ -14,7 +14,7 @@ interface StoryCopy {
   data: Omit<StageCopy, "title"> & { title: (total: string) => string; staticText: string };
   automation: StageCopy;
   bars: {
-    title: string;
+    title: (year: number) => string;
     text: string;
     source: string;
     sourceName: string;
@@ -57,7 +57,7 @@ export const storyCopy: Record<Locale, StoryCopy> = {
       link: "Conhecer automação e IA",
     },
     bars: {
-      title: "Os seis estados com maior despesa",
+      title: (year) => `Os seis estados com maior despesa em ${year}`,
       text: "O mesmo dado e o mesmo filtro, em uma leitura direta.",
       source: "Fonte:",
       sourceName: "Dados Abertos da Câmara dos Deputados",
@@ -96,7 +96,7 @@ export const storyCopy: Record<Locale, StoryCopy> = {
       link: "About automation and AI",
     },
     bars: {
-      title: "The six states with the highest expenses",
+      title: (year) => `The six states with the highest expenses in ${year}`,
       text: "The same data and the same filter, in a direct reading.",
       source: "Source:",
       sourceName: "Chamber of Deputies Open Data (Brazil)",

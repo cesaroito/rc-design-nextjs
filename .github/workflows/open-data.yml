@@ -1,0 +1,35 @@
+# Atualiza os dados do gráfico da home com o arquivo oficial da Câmara.
+# Se a fonte falhar ou vier incompleta, nada é publicado e o site mantém os últimos dados válidos.
+name: Dados abertos
+
+on:
+  schedule:
+    - cron: "23 9 * * 1" # segunda-feira, 6h23 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: open-data
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node --test tests/open-data*.test.mjs
+      - run: node infra/open-data/build-expenses.mjs
+      - name: Publica se os dados mudaram
+        run: |
+          if git diff --quiet -- src/data/expenses.json; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: atualiza os dados abertos da Câmara" -- src/data/expenses.json
+          git push origin HEAD:main
